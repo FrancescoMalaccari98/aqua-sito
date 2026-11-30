@@ -38,6 +38,8 @@
         id,
         titolo: get(`categoria.${id}.titolo`, id),
         descrizione: get(`categoria.${id}.descrizione`),
+        // categoria.ID.gruppi = titoli: the group headings look like category titles (e.g. "Salato" in the food menu)
+        gruppiTitoli: get(`categoria.${id}.gruppi`).toLowerCase() === 'titoli',
         voci,
       };
     }).filter((c) => c.voci.length);
@@ -96,10 +98,13 @@
   };
 
   // A category's items, with a small heading each time the group changes (e.g. the gin families)
-  const drinks = (model, voci) => {
+  const drinks = (model, voci, asTitles = false) => {
     let last = '';
+    const heading = (g) => (asTitles
+      ? `<li class="drinks__group drinks__group--title"><h2 class="carta__title">${esc(g)}</h2></li>`
+      : `<li class="drinks__group">${esc(g)}</li>`);
     return (voci.some(twoPrices) ? columns() : '') + voci.map((v) => {
-      const head = v.gruppo && v.gruppo !== last ? `<li class="drinks__group">${esc(v.gruppo)}</li>` : '';
+      const head = v.gruppo && v.gruppo !== last ? heading(v.gruppo) : '';
       if (v.gruppo) last = v.gruppo;
       return head + drink(model, v);
     }).join('');
@@ -119,7 +124,7 @@
         <section class="carta__cat" id="${esc(c.id)}" aria-labelledby="t-${esc(c.id)}">
           <h2 class="carta__title${single ? ' sr-only' : ''}" id="t-${esc(c.id)}">${esc(c.titolo)}</h2>
           ${c.descrizione ? `<p class="carta__desc">${esc(c.descrizione)}</p>` : ''}
-          <ul class="drinks${c.voci.some((v) => v.bicchiere) ? '' : ' drinks--plain'}">${drinks(model, c.voci)}</ul>
+          <ul class="drinks${c.voci.some((v) => v.bicchiere) ? '' : ' drinks--plain'}">${drinks(model, c.voci, c.gruppiTitoli)}</ul>
         </section>`).join('');
     return { navHidden: single, nav, body, legend: legend(model) };
   };

@@ -21,7 +21,6 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 | # | Cosa manca | Dove va | Priorità |
 |---|---|---|---|
-| 1.2 | **Dati del titolare per la privacy**: ragione sociale, sede legale, email per la privacy, fornitore della casella email | `privacy.html`, punti 1 e 5 (oggi riquadri gialli "da completare", visibili a tutti) | BLOCCANTE |
 | 1.3 | **Partita IVA e dati societari nel footer**: verificare con il commercialista se vanno indicati (art. 35 DPR 633/1972; per le società anche sede, REA e capitale sociale, art. 2250 c.c.) | Footer di tutte le pagine | BLOCCANTE |
 | 1.4 | **Telefono per le prenotazioni** (e se risponde su WhatsApp, in che orari): non c'è ancora (30/11). Il blocco "Scriveteci" della home è tolto finché manca | Home › Dove siamo e dati strutturati per Google | DA RICEVERE |
 | 1.5 | **Email di contatto**: non c'è ancora (30/11); se sul dominio (es. `info@…`), va creata su Aruba | Home › Dove siamo | DA RICEVERE |
@@ -83,6 +82,8 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 - Apertura (non più "inaugurazione"): giovedì 3/12/2026 alle 18:00, chiusura alle 02:00; conto alla rovescia, avvisi e stato "Aperto ora · fino alle 02:00" calcolati con l'orario speciale (provato con date simulate), orario speciale anche nei dati per Google
 - Pacchetto per Aruba: i file sono nella radice dello zip, pronto da estrarre nella cartella del sito
 - 1/12: Sofia nella coppa; il Salato (tramezzino e croissant salato, 3,50 €) passa dalla carta al menu food
+- Privacy (1/12): titolare **AQUA S.R.L.**, sede legale Corso Umberto I, 62012 Civitanova Marche (MC), email per la privacy aquasrl2026@libero.it, posta elettronica Italiaonline S.p.A. (Libero Mail); nel pacchetto per Aruba l'hosting è Aruba S.p.A. Nessun campo "da completare" rimasto. Ragione sociale anche nei dati per Google (`legalName`)
+- Menu food: "Salato" con lo stesso stile dei titoli della carta (riga `categoria.food.gruppi = titoli`)
 - Dominio: **www.aquacivitanova.it**, acquistato su Aruba con l'Hosting Linux (1/12). Primo pacchetto `aqua-aruba.zip` creato con il dominio e provato su Apache
 - Indirizzi senza `.html` (1/12): carta su `/menu` (file `menu.html`), menu food su `/food`, privacy su `/privacy`; vecchi indirizzi reindirizzati (`/carta.html#vini` → `/menu#vini`); regole nel `.htaccess` provate su Apache; funziona anche su GitHub Pages; server di prova `deploy/server-locale.py`
 - Carta e menu food scritti nelle pagine (30/11): tutti i prodotti, descrizioni e prezzi leggibili da Google e senza JavaScript, generati dai file `.properties` (`deploy/genera-html.js`) a ogni commit e nel pacchetto Aruba; carta come dati strutturati `schema.org/Menu`; controllo automatico su GitHub. Verificato: con JavaScript la grafica è identica al pixel e la pagina non viene ridisegnata

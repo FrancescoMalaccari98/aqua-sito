@@ -142,6 +142,8 @@ Un valore uguale per tutta una categoria si scrive una volta sola: `categoria.ID
 (oggi: signature tutte a 9 €, gin tonic tutti nel tumbler alto, vini tutti a 6 € al calice).
 Se una voce ha sia `prezzo` (calice) sia `prezzo.bottiglia`, la categoria mostra **due colonne di
 prezzi**, bottiglia e calice, con le loro icone in cima (oggi i Vini).
+Con `categoria.ID.gruppi = titoli` i titoletti dei gruppi (`gruppo`) hanno lo stesso stile dei titoli
+delle categorie della carta, come "After dinner" (oggi "Salato" nel menu food).
 
 Per passare da una categoria all'altra, oltre alle schede:
 - **sul telefono** si scorre col dito sulla carta: verso sinistra si va alla categoria successiva
@@ -262,7 +264,7 @@ ricordare che l'intro è già stata vista. La pagina `privacy.html` lo spiega.
 | Telefono, email | `index.html`, sezione "Dove siamo" (`#contatti`) | **Oggi non ci sono**: il blocco "Scriveteci" è tolto; c'è un commento nel punto in cui rimetterlo (link `tel:` e `mailto:`). Il pacchetto per Aruba avvisa finché manca il telefono |
 | Instagram | `index.html`, sezione "Dove siamo", e `sameAs` nei dati strutturati | `@aqua_cvt` |
 | Testi della home | `index.html` | |
-| Privacy | `privacy.html` | **Ci sono campi da completare** evidenziati (titolare, indirizzo, email) e la parte sull'hosting da aggiornare per Aruba (vedi [7.2](#72-prima-di-caricare-completare-i-contenuti)) |
+| Privacy | `privacy.html` | Titolare AQUA S.R.L., sede ed email per la privacy compilati (1/12). L'hosting resta GitHub nella copia su GitHub; il pacchetto per Aruba lo scrive come Aruba S.p.A. |
 
 Dopo ogni modifica conviene provare il sito in locale (vedi [6.3](#63-provare-il-sito-sul-proprio-computer)).
 
