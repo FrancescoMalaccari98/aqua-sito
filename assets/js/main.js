@@ -215,8 +215,8 @@
 
   /* ---------- Arriving from another page ----------
      The menu itself is in assets/js/menu.js (shared with the carta and the food menu).
-     index.html#menu opens it right away (on wide screens the navigation is already in the header);
-     index.html#rito and the like (links of the menu on the carta) open the home on that section. */
+     ./#menu opens it right away (on wide screens the navigation is already in the header);
+     ./#rito and the like (links of the menu on the carta and the food menu) open the home on that section. */
   if (root.classList.contains('open-menu') && window.AquaMenu && window.matchMedia('(max-width: 1024px)').matches) window.AquaMenu.open();
   const arrival = window.aquaSection && document.getElementById(window.aquaSection);
   if (arrival) {
@@ -270,18 +270,32 @@
 
   /* ---------- Opening hours: open/closed status ----------
      Always computed in Italian time, even for visitors in another time zone.
-     Before the opening night it says "Inaugurazione …"; afterwards it is computed from the
+     Before the opening it says "Apertura …"; afterwards it is computed from the
      hours below and refreshed every minute (and when the countdown ends). */
   // day 0=Sun..6=Sat → [opening, closing] in minutes; above 1440 = after midnight
   // Tue–Fri 17:00–22:00 · Sat and Sun 10:00–02:00 · Monday closed
   const HOURS = { 0: [600, 1560], 1: null, 2: [1020, 1320], 3: [1020, 1320], 4: [1020, 1320], 5: [1020, 1320], 6: [600, 1560] };
+  // Days with different hours (Italian date → [opening, closing], null = closed); they win over HOURS.
+  // The opening night: Thursday 3 December 2026, 18:00–02:00
+  const SPECIAL = { '2026-12-03': [1080, 1560] };
   const DAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
   const romeClock = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Rome', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
   });
   const rome = () => {
     const p = Object.fromEntries(romeClock.formatToParts(new Date()).map((x) => [x.type, x.value]));
-    return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), mins: Number(p.hour) * 60 + Number(p.minute) };
+    return {
+      day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday),
+      mins: Number(p.hour) * 60 + Number(p.minute),
+      ymd: [Number(p.year), Number(p.month), Number(p.day)],
+    };
+  };
+  // Hours of the day "offset" days from today (special days first)
+  const hoursOn = (now, offset) => {
+    const [y, m, d] = now.ymd;
+    const key = new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
+    return key in SPECIAL ? SPECIAL[key] : HOURS[(now.day + offset + 7) % 7];
   };
   const fmt = (m) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
@@ -293,19 +307,20 @@
     // Before the opening night, no status may say "open"
     if (beforeOpening()) {
       const openingDay = opening.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
-      return { open: false, text: `Inaugurazione ${openingDay}` };
+      return { open: false, text: `Apertura ${openingDay}` };
     }
-    const { day, mins } = rome();
-    const today = HOURS[day];
-    const yesterday = HOURS[(day + 6) % 7];
+    const now = rome();
+    const { day, mins } = now;
+    const today = hoursOn(now, 0);
+    const yesterday = hoursOn(now, -1);
     if (yesterday && yesterday[1] > 1440 && mins < yesterday[1] - 1440) return { open: true, text: `Aperto ora · fino alle ${fmt(yesterday[1])}` };
     if (today && mins >= today[0] && mins < today[1]) return { open: true, text: `Aperto ora · fino alle ${fmt(today[1])}` };
     // "Stasera" only for evening openings; weekend mornings (10:00) say "Oggi"
     if (today && mins < today[0]) return { open: false, text: `${today[0] >= 1020 ? 'Stasera' : 'Oggi'} dalle ${fmt(today[0])}` };
     let d = 1;
-    while (!HOURS[(day + d) % 7]) d++;
+    while (!hoursOn(now, d) && d < 14) d++;
     const label = d === 1 ? 'Domani' : DAYS[(day + d) % 7].replace(/^./, (c) => c.toUpperCase());
-    return { open: false, text: `${label} dalle ${fmt(HOURS[(day + d) % 7][0])}` };
+    return { open: false, text: `${label} dalle ${fmt(hoursOn(now, d)[0])}` };
   };
 
   const updateStatus = () => {

@@ -1,6 +1,6 @@
 /* Aqua — the site's navigation menu (the full-screen one), shared by every page that has it
    index.html: opened by the burger in the header (phones and tablets).
-   carta.html, food.html: opened by "Il sito" at the top, on any screen, without leaving the menu.
+   menu.html, food.html: opened by "Il sito" at the top, on any screen, without leaving the menu.
    Any [data-menu-toggle] button opens or closes it; window.AquaMenu.open() / .close() also work. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
@@ -60,14 +60,16 @@
 
   /* ---------- Links ----------
      Any link closes the menu, except "La carta" (it opens its categories).
-     A link to a section of the page already open (e.g. carta.html#vini while on the carta) does not
+     A link to a section of the page already open (e.g. menu#vini while on the carta) does not
      reload it: the page is told to show that section ("aqua:section" event, handled by carta.js). */
   menu.addEventListener('click', (e) => {
     const a = e.target.closest('a');
     if (!a || a.matches('[data-carta-toggle]')) return;
     setMenu(false);
     const url = new URL(a.href, location.href);
-    const samePage = url.origin === location.origin && url.pathname === location.pathname;
+    // /menu, /menu.html and /aqua-sito/index.html vs /aqua-sito/ are the same page
+    const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/');
+    const samePage = url.origin === location.origin && norm(url.pathname) === norm(location.pathname);
     if (!samePage || a.getAttribute('href').startsWith('#')) return; // other pages, and the home's own #links
     e.preventDefault();
     const id = decodeURIComponent(url.hash.slice(1));
@@ -87,22 +89,19 @@
 
   /* ---------- "La carta" categories ----------
      Read from data/menu.properties, so they always match the menu (only categories with items).
+     deploy/genera-html.js already writes them in the pages; here they are read again from the file,
+     the reference, and rewritten only if different (the list is replaced, never added to).
      Inside this menu the list ends with "Tutta la carta"; in the home's header (computers)
      the same list appears under "La carta" on hover or keyboard focus. */
-  const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const cartaLists = $$('[data-carta-links]');
-  if (cartaLists.length && window.AquaProps) {
+  const R = window.AquaCartaRender;
+  if (cartaLists.length && window.AquaProps && R) {
     window.AquaProps.load('data/menu.properties').then((p) => {
-      const keys = [...p.keys()];
-      const cats = (p.get('categorie') || '').split(',').map((c) => c.trim()).filter(Boolean)
-        .filter((id) => keys.some((k) => k.startsWith(`${id}.`) && k.endsWith('.nome')))
-        .map((id) => ({ id, titolo: p.get(`categoria.${id}.titolo`) || id }));
-      if (!cats.length) return;
-      // --i staggers the entrance of each item in the menu
-      const items = cats.map((c, i) => `<li style="--i:${i}"><a href="carta.html#${encodeURIComponent(c.id)}">${escHtml(c.titolo)}</a></li>`).join('');
+      const model = R.build(p);
+      if (!model.categorie.length) return;
       cartaLists.forEach((ul) => {
-        ul.innerHTML = items + (ul.dataset.cartaLinks === 'tutta'
-          ? `<li class="mobile-menu__all" style="--i:${cats.length}"><a href="carta.html">Tutta la carta <span aria-hidden="true">→</span></a></li>` : '');
+        const html = R.cartaLinks(model, ul.dataset.cartaLinks === 'tutta');
+        if (ul.dataset.generato !== R.fingerprint(html)) ul.innerHTML = html;
       });
     }).catch(() => {});
   }

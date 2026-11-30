@@ -1,0 +1,20 @@
+# Aqua — on every push: checks that carta.html, food.html and the site's menus contain the
+# menus written from the .properties files (deploy/genera-html.js). It changes nothing: if a
+# page is behind (e.g. a .properties file edited on github.com), the check fails and GitHub
+# sends an email; the fix is running "node deploy/genera-html.js" and committing the pages.
+name: Controllo carta nelle pagine
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pagine aggiornate rispetto ai file .properties
+        run: node deploy/genera-html.js --check

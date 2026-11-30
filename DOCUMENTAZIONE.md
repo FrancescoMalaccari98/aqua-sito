@@ -43,11 +43,18 @@ Aggiornata al 25/11/2026.
 
 | File | Indirizzo | Contenuto |
 |---|---|---|
-| `index.html` | `/` | Home: copertina con video, conto alla rovescia per l'inaugurazione, Filosofia, Il rito, citazione, Il bar, Dove siamo (orari, contatti), menu di navigazione |
-| `carta.html` | `/carta.html` | **Carta dei drink** (pagina del QR code): Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria, Salato |
-| `food.html` | `/food.html` | **Menu food** |
-| `privacy.html` | `/privacy.html` | Informativa privacy e cookie policy |
+| `index.html` | `/` | Home: copertina con video, conto alla rovescia per l'apertura, Filosofia, Il rito, citazione, Il bar, Dove siamo (orari, contatti), menu di navigazione |
+| `menu.html` | `/menu` | **Carta dei drink** (pagina del QR code): Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria, Salato |
+| `food.html` | `/food` | **Menu food** |
+| `privacy.html` | `/privacy` | Informativa privacy e cookie policy |
 | `404.html` | qualsiasi indirizzo inesistente | Pagina "non trovata" con il ritorno al sito |
+| `carta.html` | `/carta.html` (vecchio) | Solo un ponte verso `/menu`, per i vecchi link (conserva la sezione, es. `#vini`) |
+
+**Indirizzi senza `.html`** (richiesta del 30/11): le pagine si aprono come `www.dominio.it/menu`,
+`/food`, `/privacy`. I link interni sono già scritti così. Funziona su GitHub Pages (lo fa da solo),
+su Aruba (regole nel `.htaccess`, capitolo 8) e sul computer con il server di prova (6.3).
+I vecchi indirizzi (`/carta.html`, `/menu.html`, `/food.html`, `/index.html`…) portano ai nuovi con un
+reindirizzamento permanente; la sezione dopo il `#` resta (`/carta.html#vini` → `/menu#vini`).
 
 File di servizio, anch'essi da pubblicare:
 
@@ -64,8 +71,9 @@ File di servizio, anch'essi da pubblicare:
 ```
 aqua-sito/
 ├── index.html              Home
-├── carta.html              Carta dei drink
-├── food.html               Menu food
+├── menu.html               Carta dei drink (indirizzo /menu)
+├── carta.html              Vecchio indirizzo della carta: porta a /menu
+├── food.html               Menu food (indirizzo /food)
 ├── privacy.html            Privacy e cookie
 ├── 404.html                Pagina non trovata
 ├── manifest.webmanifest    Icona/nome per la schermata Home
@@ -85,7 +93,8 @@ aqua-sito/
     ├── js/
     │   ├── main.js         Funzioni della home (intro, video, orari, conto alla rovescia…)
     │   ├── menu.js         Il menu di navigazione (home, carta e menu food)
-    │   ├── carta.js        Costruisce carta e menu food dai file .properties
+    │   ├── carta.js        Carta e menu food: barra delle categorie, scorrimento, aggiornamento dai .properties
+    │   ├── carta-render.js Come un file .properties diventa HTML (usato dal browser e da genera-html.js)
     │   └── properties.js   Legge i file .properties
     ├── fonts/              Cormorant Garamond e Manrope (.woff2), serviti dal sito
     ├── img/                Foto del sito
@@ -95,6 +104,10 @@ aqua-sito/
     └── favicon.svg         Icona della scheda del browser
 
 deploy/crea-pacchetto-aruba.sh   Crea il pacchetto aqua-aruba.zip da caricare su Aruba (non è parte del sito)
+deploy/genera-html.js            Scrive carta e menu food nelle pagine dai file .properties (vedi 4.3)
+deploy/server-locale.py          Server per provare il sito sul computer, con gli indirizzi senza .html (6.3)
+.githooks/pre-commit             Esegue genera-html.js prima di ogni commit
+.github/workflows/               Controllo su GitHub: pagine aggiornate rispetto ai .properties
 ```
 
 Nella cartella del progetto ci sono anche **file di lavoro che non fanno parte del sito** e non vanno
@@ -110,7 +123,8 @@ I file in `data/` sono semplici file di testo nel formato `chiave = valore`; le 
 sono commenti. All'apertura della pagina, `assets/js/properties.js` li scarica e li legge:
 
 - `carta.js` costruisce **la carta** da `data/menu.properties` e **il menu food** da `data/food.properties`
-  (la pagina indica quale file usare con l'attributo `data-source`);
+  (la pagina indica quale file usare con l'attributo `data-source`). Le due pagine contengono già la
+  carta scritta in HTML, generata dagli stessi file: vedi [4.3](#43-la-carta-scritta-nelle-pagine);
 - `main.js` e `carta.js` prendono da `data/foto.properties` il percorso di ogni foto e video.
 
 Ogni file contiene in cima le istruzioni per modificarlo. Vanno salvati in **UTF-8** (per lettere
@@ -122,6 +136,12 @@ Per ogni voce si possono scrivere: `nome`, `ingredienti`, `prezzo`, `bicchiere` 
 calice, flute, tumbler, highball) e `gruppo` (titoletto interno, usato per le famiglie dei gin).
 Le categorie compaiono come schede in alto nell'ordine della riga `categorie`; con una sola categoria
 (il menu food) la barra delle schede non compare.
+
+Un valore uguale per tutta una categoria si scrive una volta sola: `categoria.ID.prezzo`,
+`categoria.ID.prezzo.bottiglia` o `categoria.ID.bicchiere` valgono per ogni voce che non ha il proprio
+(oggi: signature tutte a 9 €, gin tonic tutti nel tumbler alto, vini tutti a 6 € al calice).
+Se una voce ha sia `prezzo` (calice) sia `prezzo.bottiglia`, la categoria mostra **due colonne di
+prezzi**, bottiglia e calice, con le loro icone in cima (oggi i Vini).
 
 Per passare da una categoria all'altra, oltre alle schede:
 - **sul telefono** si scorre col dito sulla carta: verso sinistra si va alla categoria successiva
@@ -138,15 +158,52 @@ Il pulsante **"Il sito"** in alto nella carta e nel menu food apre il **menu di 
 sopra la pagina, senza lasciarla** (su telefono e su computer); la ✕ in alto lo richiude. Da lì:
 le sezioni della carta portano alla sezione (se si è già nella carta, senza ricaricare la pagina);
 Filosofia, Il rito, Il bar e Dove siamo aprono la home direttamente su quella sezione
-(`index.html#rito` ecc., senza l'intro). Il menu delle due pagine è scritto in `carta.html` e
+(`./#rito` ecc., senza l'intro). Il menu delle due pagine è scritto in `menu.html` e
 `food.html`: se cambiano le voci del menu della home, vanno cambiate anche lì.
 Il menu (apertura, chiusura, sezioni della carta) è gestito da `assets/js/menu.js`, lo stesso file per
-home, carta e menu food. `index.html#menu` apre ancora la home con il menu aperto.
+home, carta e menu food. `./#menu` apre ancora la home con il menu aperto.
 
 La riga degli ingredienti si adatta alla larghezza: 16 px su computer (su una riga), almeno 14 px su
 telefono (le ricette lunghe vanno a capo).
 
-### 4.3 La home
+### 4.3 La carta scritta nelle pagine
+
+I file `.properties` restano **l'unico posto in cui si gestiscono prodotti e prezzi**. Da questi file lo
+script `deploy/genera-html.js` scrive in anticipo nelle pagine tutto il contenuto, così **motori di
+ricerca, anteprime social e browser senza JavaScript leggono la carta completa** (prima vedevano una
+pagina vuota):
+
+- `menu.html` e `food.html`: barra delle categorie, tutte le voci con ingredienti e prezzi, legenda dei
+  bicchieri, foto di sfondo e la carta come **dati strutturati per Google** (`schema.org/Menu`, con
+  sezioni, voci e prezzi);
+- `index.html`, `menu.html`, `food.html`: le categorie sotto "La carta" nel menu del sito.
+
+L'HTML viene da `assets/js/carta-render.js`, **lo stesso codice che usa il browser**: le due versioni
+non possono differire. Nelle pagine le parti generate sono segnate dal commento *"scritto da
+deploy/genera-html.js… non modificare a mano"* e dall'attributo `data-generato` (un'impronta dell'HTML).
+
+**Con JavaScript attivo** `carta.js` rilegge comunque il file `.properties`: se ottiene esattamente
+l'HTML già presente (stessa impronta) non tocca la pagina, quindi niente contenuti doppi, niente
+"salti" e animazioni identiche; se il file è cambiato e la pagina non è ancora stata rigenerata,
+ridisegna la carta dal file, che resta sempre il riferimento. Se il file non si raggiunge, resta
+la carta già scritta nella pagina.
+
+**Quando si rigenera** (serve [Node.js](https://nodejs.org), solo sul computer, non sul server):
+
+| Quando | Cosa succede |
+|---|---|
+| A ogni **commit** | `.githooks/pre-commit` esegue lo script e aggiunge al commit le pagine aggiornate. Va attivato **una volta per computer**, dalla cartella del progetto: `git config core.hooksPath .githooks` |
+| Creando il **pacchetto per Aruba** | `deploy/crea-pacchetto-aruba.sh` rigenera le pagine nel pacchetto dai `.properties` del pacchetto |
+| A ogni **push su GitHub** | il controllo *"Controllo carta nelle pagine"* (`.github/workflows/`) verifica che le pagine siano aggiornate; se un `.properties` viene modificato senza rigenerare (es. dal sito di GitHub) il controllo fallisce e GitHub manda un'email. Il sito funziona comunque (il browser ridisegna dal file); per sistemare basta eseguire lo script e fare commit |
+| A mano | `node deploy/genera-html.js` (scrive le pagine) · `node deploy/genera-html.js --check` (non cambia nulla, dice se una pagina è da aggiornare) |
+
+**Un futuro gestionale PHP/MySQL** non è limitato da questa soluzione: il server può restituire i dati
+nello stesso formato `.properties` da un indirizzo indicato in `data-source` (es.
+`data-source="api/carta.php"`), oppure scrivere l'HTML direttamente in PHP con la stessa struttura
+(classi e attributi di `carta-render.js`): senza `data-generato` il browser si limita a ridisegnare dai
+dati. In quel caso la generazione in anticipo diventa facoltativa.
+
+### 4.4 La home
 
 `assets/js/main.js` gestisce:
 
@@ -155,13 +212,13 @@ telefono (le ricette lunghe vanno a capo).
   altrimenti H.264; versione desktop o mobile in base allo schermo. Se il video non può partire
   (risparmio dati, animazioni ridotte) mostra la foto del drink finito;
 - **intestazione** che si nasconde scorrendo verso il basso e ricompare salendo;
-- **arrivo su una sezione** da un'altra pagina (`index.html#rito` ecc.);
+- **arrivo su una sezione** da un'altra pagina (`./#rito` ecc.);
 - **animazioni di comparsa** delle sezioni;
-- **conto alla rovescia** fino all'inaugurazione (giovedì 3/12/2026 ore 19:00, rimandata dal 26/11; data e ora in `index.html`, attributo `data-countdown`); finita l'attesa scompare;
+- **conto alla rovescia** fino all'apertura (giovedì 3/12/2026 ore 18:00; data e ora in `index.html`, attributo `data-countdown`); finita l'attesa scompare;
 - **stato "aperto/chiuso"** calcolato sugli orari, sempre nell'ora italiana;
 - **anno** nel piè di pagina.
 
-### 4.4 Versioni dei file (`?v=…`)
+### 4.5 Versioni dei file (`?v=…`)
 
 Nelle pagine i fogli di stile e gli script sono richiamati con un numero di versione, per esempio
 `assets/css/style.css?v=47`. Quando si modifica un file CSS o JS bisogna **aumentare quel numero in
@@ -173,19 +230,19 @@ quella vecchia in memoria. Lo stesso vale per una foto o un video sostituiti man
 |---|---|
 | `assets/css/style.css` | tutte e 5 le pagine HTML |
 | `assets/css/fonts.css` | tutte e 5 le pagine HTML |
-| `assets/js/carta.js` | `carta.html`, `food.html` |
+| `assets/js/carta.js` | `menu.html`, `food.html` |
 | `assets/js/main.js` | `index.html` |
-| `assets/js/menu.js`, `assets/js/properties.js` | `index.html`, `carta.html`, `food.html` |
+| `assets/js/menu.js`, `assets/js/properties.js`, `assets/js/carta-render.js` | `index.html`, `menu.html`, `food.html` |
 | `assets/icons/bicchieri.svg` | `index.html` e `assets/js/carta.js` |
 
-### 4.5 Pagina 404
+### 4.6 Pagina 404
 
 `404.html` contiene un piccolo script che fa puntare tutti i collegamenti alla radice del sito,
 così grafica e link funzionano anche quando la pagina compare a un indirizzo profondo
 (es. `/cartella/inesistente`). Funziona sia su GitHub (`/aqua-sito/`) sia su un dominio proprio (`/`).
 Su Aruba va attivata con il file `.htaccess` (vedi [capitolo 8](#8-il-file-htaccess)).
 
-### 4.6 Privacy
+### 4.7 Privacy
 
 Il sito non usa cookie né archivi del browser per tracciare: usa solo la memoria di sessione per
 ricordare che l'intro è già stata vista. La pagina `privacy.html` lo spiega.
@@ -196,12 +253,14 @@ ricordare che l'intro è già stata vista. La pagina `privacy.html` lo spiega.
 
 | Cosa | Dove | Note |
 |---|---|---|
-| Drink, prezzi, ingredienti, bicchieri | `data/menu.properties` | Istruzioni in cima al file |
-| Menu food | `data/food.properties` | Istruzioni in cima al file |
+| Drink, prezzi, ingredienti, bicchieri | `data/menu.properties` | Istruzioni in cima al file. Le pagine si aggiornano da sole al commit (vedi [4.3](#43-la-carta-scritta-nelle-pagine)) |
+| Menu food | `data/food.properties` | Istruzioni in cima al file. Come sopra |
 | Foto e video | `data/foto.properties` + file in `assets/img` / `assets/video` | Dimensioni consigliate indicate per ogni foto; JPG sotto 500 KB. La foto di copertina della home è scritta anche in `index.html` (per farla comparire subito): se la si cambia, aggiornarla in entrambi i punti |
 | Orari di apertura | **3 punti**: tabella "Orari" in `index.html`; costante `HOURS` in `assets/js/main.js` (calcolo aperto/chiuso); `openingHoursSpecification` nei dati strutturati in cima a `index.html` | Vanno cambiati tutti e tre insieme |
-| Data dell'inaugurazione | `index.html`: attributo `data-countdown` e testo "Inaugurazione…" | Dopo l'inaugurazione il conto alla rovescia sparisce da solo |
-| Telefono, email, Instagram | `index.html`, sezione "Dove siamo" (`#contatti`) | **Oggi sono segnaposto** (`+39 000 000 0000`, `ciao@aqua.bar`, `instagram.com`): completarli prima della pubblicazione |
+| Giorni con orari speciali (es. serata di apertura, festività) | costante `SPECIAL` in `assets/js/main.js` (data → orari) e `specialOpeningHoursSpecification` nei dati strutturati di `index.html` | Oggi: giovedì 3/12/2026, 18:00–02:00 |
+| Data dell'apertura | `index.html`: attributo `data-countdown` e testo "Apertura…" (anche la riga sotto la tabella degli orari) | Dopo l'apertura il conto alla rovescia e gli avvisi spariscono da soli |
+| Telefono, email | `index.html`, sezione "Dove siamo" (`#contatti`) | **Oggi non ci sono**: il blocco "Scriveteci" è tolto; c'è un commento nel punto in cui rimetterlo (link `tel:` e `mailto:`). Il pacchetto per Aruba avvisa finché manca il telefono |
+| Instagram | `index.html`, sezione "Dove siamo", e `sameAs` nei dati strutturati | `@aqua_cvt` |
 | Testi della home | `index.html` | |
 | Privacy | `privacy.html` | **Ci sono campi da completare** evidenziati (titolare, indirizzo, email) e la parte sull'hosting da aggiornare per Aruba (vedi [7.2](#72-prima-di-caricare-completare-i-contenuti)) |
 
@@ -219,7 +278,7 @@ Dopo ogni modifica conviene provare il sito in locale (vedi [6.3](#63-provare-il
 ### 6.2 GitHub Pages
 
 Oggi il sito è pubblicato con GitHub Pages dal branch `main`:
-`https://francescomalaccari98.github.io/aqua-sito/` (carta: `…/carta.html`, menu food: `…/food.html`).
+`https://francescomalaccari98.github.io/aqua-sito/` (carta: `…/menu`, menu food: `…/food`).
 Ogni push su `main` aggiorna il sito in circa un minuto. Il file `.nojekyll` serve solo a GitHub Pages.
 
 ### 6.3 Provare il sito sul proprio computer
@@ -228,8 +287,11 @@ Il sito va aperto da un piccolo server locale (aprendo direttamente il file `ind
 blocca il caricamento dei file `.properties`). Dal Terminale, nella cartella del progetto:
 
 ```bash
-python3 -m http.server 8080 --bind 127.0.0.1
+python3 deploy/server-locale.py
 ```
+
+Come GitHub e Aruba, apre le pagine senza `.html` (`/menu`, `/food`, `/privacy`) e mostra la pagina 404
+per gli indirizzi inesistenti.
 
 poi aprire `http://localhost:8080/`. Per fermarlo: `Ctrl+C`.
 
@@ -249,6 +311,8 @@ Nel resto del capitolo `www.tuodominio.it` indica il dominio definitivo del loca
   (host `ftp.tuodominio.it`, utente nel formato `1234567@aruba.it`, password).
   Se il servizio è "Hosting Windows + Linux", per lo spazio Linux l'host è `ftplnx.tuodominio.it`.
 - Un client FTP, per esempio **FileZilla** (gratuito, Mac e Windows).
+- **Node.js** sul computer che crea il pacchetto (per scrivere la carta nelle pagine, vedi 4.3);
+  sul server Aruba non serve.
 - Il **certificato SSL** attivo sul dominio (per l'indirizzo `https://`): si attiva/verifica dal
   pannello Aruba. Il sito funziona anche senza, ma il browser lo segnala come "non sicuro".
 
@@ -283,27 +347,30 @@ deploy/crea-pacchetto-aruba.sh tuodominio.it
 1. copia nel pacchetto i file elencati al punto 7.4, senza i file di sistema del Mac;
 2. esclude i file "calice" (video precedente della copertina, circa 26 MB) se `data/foto.properties`
    non li usa;
-3. **scrive il dominio definitivo** al posto dell'indirizzo GitHub, solo nella copia del pacchetto
+3. **scrive carta e menu food nelle pagine** dai file `.properties` del pacchetto
+   (`deploy/genera-html.js`, vedi [4.3](#43-la-carta-scritta-nelle-pagine));
+4. **scrive il dominio definitivo** al posto dell'indirizzo GitHub, solo nella copia del pacchetto
    (il progetto resta com'è, perché la versione su GitHub continua a funzionare):
 
    | File | Cosa cambia |
    |---|---|
    | `index.html` | anteprima social (`og:image`, `og:url`), `canonical`, dati strutturati (`url`, `image`, `logo`, `hasMenu`) |
-   | `carta.html`, `food.html` | `og:image`, `og:url`, `canonical` |
+   | `menu.html`, `food.html` | `og:image`, `og:url`, `canonical`, indirizzo nei dati strutturati della carta |
+   | `carta.html` (ponte verso `/menu`) | `canonical` |
    | `privacy.html` | `canonical` |
    | `robots.txt` | riga `Sitemap:` |
    | `sitemap.xml` | tutte le righe `<loc>` |
    | `.htaccess` | il dominio nel blocco HTTPS (che resta disattivato, vedi capitolo 8) |
 
-4. **avvisa** se trova ancora contatti segnaposto, campi "da completare" nella privacy o GitHub
+5. **avvisa** se trova ancora contatti segnaposto, campi "da completare" nella privacy o GitHub
    indicato come hosting.
 
 Senza il dominio (`deploy/crea-pacchetto-aruba.sh`) il pacchetto mantiene gli indirizzi GitHub:
 va bene per una prova, non per la pubblicazione definitiva.
 
-Aprendo lo zip si ottiene la cartella **`aqua-aruba`**: su Aruba va caricato il **suo contenuto**,
-non la cartella stessa. Il file `.htaccess` inizia con un punto ed è nascosto nel Finder:
-per vederlo premere **Cmd + Maiusc + .** (punto).
+Nello zip i file sono **direttamente nella radice** (senza una cartella che li contiene): estratto nella
+cartella principale del sito, ogni file finisce al suo posto. Il file `.htaccess` inizia con un punto
+ed è nascosto nel Finder: per vederlo premere **Cmd + Maiusc + .** (punto).
 
 ### 7.4 Cosa contiene il pacchetto (e cosa no)
 
@@ -313,7 +380,8 @@ Il pacchetto contiene **solo** questi file e cartelle, con struttura e nomi esat
 ```
 .htaccess                 (configurazione del server, vedi capitolo 8)
 index.html
-carta.html
+menu.html
+carta.html                (vecchio indirizzo: porta a /menu)
 food.html
 privacy.html
 404.html
@@ -356,8 +424,11 @@ Tutto il resto della cartella del progetto **non va caricato** e non è nel pacc
    **Non caricare nulla nelle cartelle di sistema o di log.**
 4. **Eliminare la pagina provvisoria di Aruba** (`index.html` / `index.php` di benvenuto), così non
    resta un file che prende il posto della home.
-5. **Trascinare** sul server tutto il **contenuto** della cartella `aqua-aruba` (estratta dallo zip),
-   compreso `.htaccess`.
+5. **Caricare il sito**, in uno dei due modi:
+   - **zip sul server**: caricare `aqua-aruba.zip` nella cartella del sito ed estrarlo lì con il
+     File Manager del pannello Aruba (se lo permette), poi eliminare lo zip dal server;
+   - **file per file**: estrarre lo zip sul Mac e trascinare sul server tutti i file e le cartelle
+     ottenuti, compreso `.htaccess`.
    FileZilla trasferisce i video in modalità binaria in automatico: lasciare l'impostazione predefinita
    (*Trasferimento › Tipo di trasferimento › Automatico*).
 6. Al termine controllare nella coda di FileZilla che non ci siano **trasferimenti falliti**.
@@ -379,10 +450,9 @@ dal browser; comodo per piccoli aggiornamenti, più lento per il primo caricamen
 
 ### 7.7 QR code della carta
 
-Se i QR code già stampati puntano all'indirizzo GitHub (`…github.io/aqua-sito/carta.html`):
-- **lasciare attivo GitHub Pages** finché i QR vecchi sono in circolazione, così continuano a funzionare;
-- per i nuovi QR usare `https://www.tuodominio.it/carta.html`
-  (e `https://www.tuodominio.it/food.html` per il menu food).
+Per i nuovi QR usare **`https://www.tuodominio.it/menu`** (e `https://www.tuodominio.it/food` per il
+menu food). Se ci sono QR già stampati con l'indirizzo GitHub (`…github.io/aqua-sito/carta.html`),
+**lasciare attivo GitHub Pages** finché sono in circolazione: continuano a funzionare e portano a `/menu`.
 
 Le pagine indicano a Google l'indirizzo principale (`canonical`), quindi le due copie non si fanno
 concorrenza nei risultati di ricerca.
@@ -395,6 +465,9 @@ Il file `.htaccess` è già pronto nella cartella principale del progetto (accan
 incluso nel pacchetto per Aruba. Il server Apache di Aruba lo legge da solo. Il file:
 
 - mostra la **pagina 404** del sito per gli indirizzi inesistenti;
+- apre le pagine **senza `.html`** (`/menu` → `menu.html`) e porta i vecchi indirizzi ai nuovi con un
+  reindirizzamento permanente (`/carta.html` e `/carta` → `/menu`, `/food.html` → `/food`,
+  `/index.html` → `/`). Provato su Apache 2.4 (lo stesso server di Aruba);
 - dichiara i **tipi di file** e la codifica **UTF-8** (lettere accentate e €);
 - attiva la **compressione** e la **cache** del browser (pagine e file `data/*.properties` sempre
   aggiornati; stili, script, font, foto e video conservati 30 giorni, i font un anno);
@@ -424,10 +497,11 @@ Da computer e da telefono (in una finestra anonima, per non vedere versioni in m
 - [ ] La home mostra l'intro, poi il **video** della copertina (anche su iPhone)
 - [ ] Il **menu mobile** si apre e tutte le voci portano alla sezione giusta
 - [ ] **Orari**, conto alla rovescia / stato aperto-chiuso e **contatti** corretti
-- [ ] `…/carta.html`: la carta si carica con tutte le categorie, icone dei bicchieri e prezzi con €
-- [ ] `…/food.html`: menu food con lo sfondo e i prezzi
+- [ ] `…/menu`: la carta si carica con tutte le categorie, icone dei bicchieri e prezzi con €
+- [ ] `…/food`: menu food con lo sfondo e i prezzi
+- [ ] `…/carta.html#vini` e `…/menu.html` portano a `…/menu#vini` e `…/menu`
 - [ ] Le lettere accentate (Curaçao, è, à…) si vedono correttamente
-- [ ] `…/privacy.html`: nessun campo "da completare" rimasto, hosting indicato come Aruba
+- [ ] `…/privacy`: nessun campo "da completare" rimasto, hosting indicato come Aruba
 - [ ] `…/pagina-che-non-esiste`: compare la **pagina 404** con grafica e link funzionanti
 - [ ] `http://tuodominio.it` porta a `https://www.tuodominio.it` (dopo l'attivazione del punto 7.6)
 - [ ] `…/robots.txt` e `…/sitemap.xml` si aprono e contengono il nuovo dominio
@@ -444,14 +518,14 @@ del locale con il nuovo indirizzo del sito.
 
 1. Modificare i file sul branch `devops`, provarli in locale, poi merge in `main`.
 2. Ricreare il pacchetto con `deploy/crea-pacchetto-aruba.sh tuodominio.it`.
-3. Caricare su Aruba, **dalla cartella `aqua-aruba` del pacchetto**, solo i file cambiati,
+3. Caricare su Aruba, **dallo zip del pacchetto (estratto)**, solo i file cambiati,
    sovrascrivendo quelli sul server (FileZilla chiede conferma: scegliere "Sovrascrivi").
    Le pagine HTML vanno prese sempre dal pacchetto e non dal progetto, perché solo nel pacchetto
    hanno il dominio definitivo.
 
 | Modifica | Cosa caricare |
 |---|---|
-| Carta, prezzi, menu food | Solo `data/menu.properties` o `data/food.properties` |
+| Carta, prezzi, menu food | `data/menu.properties` o `data/food.properties` **e** le pagine dal pacchetto: `menu.html` o `food.html` (con la carta scritta per Google); se cambiano le categorie anche `index.html` e l'altra pagina del menu (elenco "La carta") |
 | Foto nuova | Il file in `assets/img/` + `data/foto.properties` |
 | Testi della home / orari / contatti | `index.html` (e `assets/js/main.js` se cambiano gli orari) |
 | Stile o funzioni | I file in `assets/css/` o `assets/js/` **e** le pagine HTML in cui è stato aumentato il `?v=…` |
@@ -473,4 +547,5 @@ quindi le modifiche ai contenuti si vedono subito.
 | La pagina 404 è senza grafica | `.htaccess` mancante o senza la riga `ErrorDocument` | Caricare il `.htaccess` del capitolo 8 |
 | "Troppi reindirizzamenti" | Variante del reindirizzamento HTTPS | Vedi le note al capitolo 8 |
 | Errore 500 su tutto il sito | Un'istruzione del `.htaccess` non è accettata | Rinominare il `.htaccess` e verificare con l'assistenza Aruba |
+| Su GitHub il controllo "Controllo carta nelle pagine" è rosso | Un file `.properties` è stato cambiato senza rigenerare le pagine (es. modificato dal sito di GitHub, o su un computer senza l'hook attivo) | `node deploy/genera-html.js`, poi commit e push. Nel frattempo il sito mostra comunque i dati giusti |
 | Il video non parte su iPhone | File `.hevc.mp4` o `.mp4` mancante o caricato male | Ricaricare la cartella `assets/video/` |

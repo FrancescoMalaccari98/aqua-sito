@@ -32,6 +32,26 @@ AddDefaultCharset UTF-8
 #   RewriteRule ^ https://www.tuodominio.it%{REQUEST_URI} [L,R=301]
 # </IfModule>
 
+# ---------- Indirizzi delle pagine senza ".html" ----------
+# www.dominio.it/menu apre menu.html, /food apre food.html, /privacy apre privacy.html.
+# I vecchi indirizzi portano ai nuovi con un reindirizzamento permanente (anche per Google);
+# la sezione dopo il # (es. /carta.html#vini) viene conservata dal browser.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # la vecchia pagina della carta e la home con il nome del file
+  RewriteRule ^carta(\.html)?$ /menu [R=301,L]
+  RewriteRule ^index\.html$ / [R=301,L]
+  # qualsiasi pagina chiesta con ".html" → lo stesso indirizzo senza
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.html[?\s]
+  RewriteCond %1 !^404$
+  RewriteRule ^ /%1 [R=301,L]
+  # /menu → menu.html (vale per ogni pagina che esiste come file .html)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([^/.]+)$ $1.html [L]
+</IfModule>
+
 # ---------- Compressione (pagine e testi più leggeri) ----------
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json application/xml text/xml image/svg+xml

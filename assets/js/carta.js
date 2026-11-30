@@ -1,132 +1,61 @@
 /* Aqua — menus built from .properties files
-   carta.html → data/menu.properties (drinks, the page linked by the QR code)
-   food.html  → data/food.properties (food)
-   The page names its file in data-source; to change a menu, edit only its .properties file. */
+   menu.html (address /menu) → data/menu.properties (drinks, the page linked by the QR code)
+   food.html (address /food) → data/food.properties (food)
+   The page names its file in data-source; to change a menu, edit only its .properties file.
+
+   The HTML of the menu is already written in the page by deploy/genera-html.js (for search
+   engines and browsers without JavaScript), with the same code used here (carta-render.js).
+   Here the .properties file is read again: if it gives exactly the HTML already in the page,
+   nothing is redrawn; if the file has changed since (the page was not regenerated yet), the
+   menu is redrawn from the file, which is always the reference. */
 (() => {
   const SOURCE = 'data/menu.properties';
-  const ICONS = 'assets/icons/bicchieri.svg?v=2';
 
-  // The .properties parser lives in assets/js/properties.js
+  // The .properties parser lives in assets/js/properties.js, the HTML in assets/js/carta-render.js
   const { parse } = window.AquaProps;
-
-  /* ---------- From the file to the menu model ---------- */
-  const build = (props) => {
-    const get = (k, d = '') => (props.has(k) ? props.get(k) : d);
-    const list = (k) => get(k).split(',').map((s) => s.trim()).filter(Boolean);
-
-    const bicchieri = {};
-    props.forEach((v, k) => { const m = k.match(/^bicchiere\.([\w-]+)$/); if (m) bicchieri[m[1]] = v; });
-
-    const categorie = list('categorie').map((id) => {
-      const nums = new Set();
-      props.forEach((_, k) => {
-        const m = k.match(new RegExp(`^${id}\\.(\\d+)\\.`));
-        if (m) nums.add(Number(m[1]));
-      });
-      const voci = [...nums].sort((a, b) => a - b).map((n) => {
-        const f = (campo) => get(`${id}.${n}.${campo}`);
-        return {
-          nome: f('nome'),
-          ingredienti: f('ingredienti'),
-          prezzo: f('prezzo'),
-          bottiglia: f('prezzo.bottiglia'),
-          bicchiere: f('bicchiere').toLowerCase(),
-          gruppo: f('gruppo'),
-        };
-      }).filter((v) => v.nome);
-      return {
-        id,
-        titolo: get(`categoria.${id}.titolo`, id),
-        descrizione: get(`categoria.${id}.descrizione`),
-        voci,
-      };
-    }).filter((c) => c.voci.length);
-
-    return {
-      valuta: get('carta.valuta', '€'),
-      bicchieri,
-      categorie,
-    };
-  };
+  const R = window.AquaCartaRender;
 
   const cache = {};
   const load = (source = SOURCE) => {
-    if (!cache[source]) cache[source] = window.AquaProps.load(source).then(build);
+    if (!cache[source]) cache[source] = window.AquaProps.load(source).then(R.build);
     return cache[source];
   };
 
-  /* ---------- HTML snippets ---------- */
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-  const glass = (model, id, cls = 'glass') => {
-    if (!id) return '';
-    const nome = model.bicchieri[id] || id;
-    return `<span class="${cls}" title="Servito in ${esc(nome.toLowerCase())}">`
-      + `<svg aria-hidden="true" focusable="false"><use href="${ICONS}#${esc(id)}"></use></svg>`
-      + `<span class="sr-only">Servito in ${esc(nome.toLowerCase())}</span></span>`;
-  };
-
-  // "da 4" in the file becomes "da € 4" (starting price); an empty price leaves the slot empty
-  const price = (model, v) => {
-    if (!v.prezzo) return '<span class="drink__price"></span>';
-    const m = v.prezzo.match(/^da\s+(.+)$/i);
-    const cur = `<span class="drink__cur">${esc(model.valuta)}</span>`;
-    return m
-      ? `<span class="drink__price"><span class="drink__from">da</span> ${cur} ${esc(m[1])}</span>`
-      : `<span class="drink__price">${cur} ${esc(v.prezzo)}</span>`;
-  };
-
-  const drink = (model, v) => `
-    <li class="drink"${v.bicchiere ? ` data-glass="${esc(v.bicchiere)}"` : ''}>
-      ${glass(model, v.bicchiere, 'drink__glass')}
-      <span class="drink__name">${esc(v.nome)}</span>${v.prezzo ? `<span class="drink__leader" aria-hidden="true"></span>${price(model, v)}` : ''}
-      ${v.ingredienti ? `<span class="drink__notes">${esc(v.ingredienti)}</span>` : ''}
-      ${v.bottiglia ? `<span class="drink__bottle">Bottiglia ${esc(model.valuta)} ${esc(v.bottiglia)}</span>` : ''}
-    </li>`;
-
-  // A category's items, with a small heading each time the group changes (e.g. the gin families)
-  const drinks = (model, voci) => {
-    let last = '';
-    return voci.map((v) => {
-      const head = v.gruppo && v.gruppo !== last ? `<li class="drinks__group">${esc(v.gruppo)}</li>` : '';
-      if (v.gruppo) last = v.gruppo;
-      return head + drink(model, v);
-    }).join('');
-  };
-
-  const legend = (model) => {
-    const used = [...new Set(model.categorie.flatMap((c) => c.voci.map((v) => v.bicchiere)).filter(Boolean))];
-    return used.map((id) => `<li>${glass(model, id, 'legend__glass')}<span>${esc(model.bicchieri[id] || id)}</span></li>`).join('');
-  };
-
-  /* ---------- carta.html page ---------- */
+  /* ---------- Menu page (menu.html, food.html) ---------- */
   const page = document.querySelector('[data-carta-page]');
   if (page) {
     const nav = page.querySelector('[data-carta-nav]');
     const body = page.querySelector('[data-carta-body]');
-    load(page.dataset.source || SOURCE).then((model) => {
-      // a menu with a single category needs no category bar
-      nav.hidden = model.categorie.length < 2;
-      nav.innerHTML = model.categorie.map((c) => `<a href="#${esc(c.id)}">${esc(c.titolo)}</a>`).join('');
-      // with a single category the page title already says it all: no category heading
-      const single = model.categorie.length < 2;
-      body.innerHTML = model.categorie.map((c) => `
-        <section class="carta__cat" id="${esc(c.id)}" aria-labelledby="t-${esc(c.id)}">
-          <h2 class="carta__title${single ? ' sr-only' : ''}" id="t-${esc(c.id)}">${esc(c.titolo)}</h2>
-          ${c.descrizione ? `<p class="carta__desc">${esc(c.descrizione)}</p>` : ''}
-          <ul class="drinks${c.voci.some((v) => v.bicchiere) ? '' : ' drinks--plain'}">${drinks(model, c.voci)}</ul>
-        </section>`).join('');
-      const legendEl = page.querySelector('[data-carta-legend]');
-      if (legendEl) legendEl.innerHTML = legend(model);
-      page.classList.add('is-ready');
+    const legendEl = page.querySelector('[data-carta-legend]');
+    const written = () => body.querySelector('.carta__cat'); // menu already in the page
+    // fingerprint of the HTML written by deploy/genera-html.js
+    const generated = page.dataset.generato || '';
 
+    const draw = (model) => {
+      const parts = R.page(model);
+      if (generated && written() && R.pageFingerprint(parts) === generated) return; // already right
+      nav.hidden = parts.navHidden;
+      nav.innerHTML = parts.nav;
+      body.innerHTML = parts.body;
+      if (legendEl) legendEl.innerHTML = parts.legend;
+    };
+
+    load(page.dataset.source || SOURCE).then(draw).catch(() => {
+      // file not reachable: the menu written in the page stays; without it, a short message
+      if (!written()) body.innerHTML = '<p class="carta__error">Non riusciamo a caricare la carta in questo momento. Chiedete al bancone: ve la raccontiamo noi.</p>';
+    }).then(() => {
+      page.classList.add('is-ready');
+      const sections = [...body.querySelectorAll('.carta__cat')];
+      if (sections.length) setup(sections);
+    });
+
+    function setup(sections) {
       /* ---------- Category bar and position in the menu ----------
          The page position is the only source of truth: the highlighted category is the one on screen.
          During a jump the target stays highlighted until the page has really stopped moving; then the
          bar is read again from the real position (so it can never stay on a category that is not shown). */
       const links = [...nav.querySelectorAll('a')];
-      const ids = model.categorie.map((c) => c.id);
-      const sections = [...body.querySelectorAll('.carta__cat')];
+      const ids = sections.map((sec) => sec.id);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const titleOf = (sec) => sec.querySelector('.carta__title') || sec;
       let activeId = null;
@@ -269,24 +198,25 @@
 
       if (location.hash) jumpTo(decodeURIComponent(location.hash.slice(1)), false);
       else update();
-    }).catch(() => {
-      body.innerHTML = '<p class="carta__error">Non riusciamo a caricare la carta in questo momento. Chiedete al bancone: ve la raccontiamo noi.</p>';
-      page.classList.add('is-ready');
-    });
+    }
   }
 
-  /* ---------- Menu background photo: the path is in data/foto.properties ---------- */
+  /* ---------- Menu background photo: the path is in data/foto.properties ----------
+     deploy/genera-html.js already writes it in the page; it fades in once loaded */
   const sfondi = document.querySelectorAll('img[data-foto]');
   if (sfondi.length) {
     window.AquaProps.load('data/foto.properties').then((p) => {
       sfondi.forEach((img) => {
         const path = p.get(`${img.dataset.foto}.foto`);
         if (!path) return;
-        img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-        img.src = path;
+        // next frame, so the fade-in runs even when the photo was already loaded
+        const show = () => requestAnimationFrame(() => img.classList.add('is-loaded'));
+        if (img.getAttribute('src') === path && img.complete && img.naturalWidth) { show(); return; }
+        img.addEventListener('load', show, { once: true });
+        if (img.getAttribute('src') !== path) img.src = path;
       });
     }).catch(() => {});
   }
 
-  window.AquaCarta = { load, parse, build, drink, drinks, glass, legend, esc };
+  window.AquaCarta = { load, parse, ...R };
 })();

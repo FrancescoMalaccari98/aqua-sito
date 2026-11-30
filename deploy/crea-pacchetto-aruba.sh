@@ -24,7 +24,7 @@ STAGE="$WORK/aqua-aruba"
 mkdir -p "$STAGE"
 
 # ---------- Files of the public site ----------
-for f in .htaccess index.html carta.html food.html privacy.html 404.html manifest.webmanifest robots.txt sitemap.xml; do
+for f in .htaccess index.html menu.html carta.html food.html privacy.html 404.html manifest.webmanifest robots.txt sitemap.xml; do
   [ -f "$f" ] || { echo "Manca il file $f"; exit 1; }
   cp "$f" "$STAGE/"
 done
@@ -37,10 +37,19 @@ if ! grep -v '^[[:space:]]*#' data/foto.properties | grep -q 'calice'; then
 fi
 rsync -a "${EXCLUDE[@]}" assets data "$STAGE/"
 
+# ---------- Menus written into the pages, from the .properties files of the package ----------
+# (for search engines and browsers without JavaScript: see deploy/genera-html.js)
+if command -v node >/dev/null 2>&1; then
+  node deploy/genera-html.js --dir "$STAGE" >/dev/null
+  say "Carta e menu food scritti nelle pagine dai file .properties."
+else
+  warn "Node.js non trovato: nel pacchetto restano carta e menu food dell'ultimo commit."
+fi
+
 # ---------- Final domain ----------
 if [ -n "$DOMAIN" ]; then
   NEW_URL="https://www.${DOMAIN}/"
-  for f in index.html carta.html food.html privacy.html robots.txt sitemap.xml; do
+  for f in index.html menu.html carta.html food.html privacy.html robots.txt sitemap.xml; do
     sed -i '' "s#${GITHUB_URL}#${NEW_URL}#g" "$STAGE/$f"
   done
   sed -i '' "s#tuodominio\.it#${DOMAIN}#g" "$STAGE/.htaccess"
@@ -51,14 +60,17 @@ else
 fi
 
 # ---------- Checks before publishing (warnings only) ----------
-if grep -q 'github.io' "$STAGE"/index.html "$STAGE"/carta.html "$STAGE"/food.html "$STAGE"/privacy.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml; then
+if grep -q 'github.io' "$STAGE"/index.html "$STAGE"/menu.html "$STAGE"/carta.html "$STAGE"/food.html "$STAGE"/privacy.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml; then
   [ -n "$DOMAIN" ] && warn "è rimasto un indirizzo github.io nelle pagine."
 fi
 grep -q '000 000 0000\|ciao@aqua.bar' "$STAGE/index.html" && warn "telefono/email della home sono ancora segnaposto (index.html, sezione Dove siamo)."
+grep -q 'href="tel:' "$STAGE/index.html" || warn "nella home non c'è ancora un telefono (index.html, sezione Dove siamo)."
 grep -q 'da completare' "$STAGE/privacy.html" && warn "privacy.html ha ancora campi \"da completare\"."
 grep -q 'GitHub, Inc' "$STAGE/privacy.html" && warn "privacy.html indica ancora GitHub come hosting: va indicato Aruba S.p.A."
 
 # ---------- Zip ----------
 rm -f "$OUT"
-(cd "$WORK" && zip -rqX "$OLDPWD/$OUT" aqua-aruba)
-say "Creato $OUT ($(du -h "$OUT" | cut -f1)): carica su Aruba il CONTENUTO della cartella aqua-aruba."
+# files at the root of the zip (no enclosing folder): extracted in the site folder on the server,
+# they land exactly where they must be
+(cd "$STAGE" && zip -rqX "$OLDPWD/$OUT" .)
+say "Creato $OUT ($(du -h "$OUT" | cut -f1)): da estrarre nella cartella principale del sito su Aruba."

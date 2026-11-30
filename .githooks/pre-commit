@@ -1,0 +1,28 @@
+#!/bin/sh
+# Aqua — before every commit: writes the menus into the pages from the .properties files
+# (deploy/genera-html.js), so what goes online is always up to date for search engines too.
+# Turned on once per computer with:  git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: Node.js non trovato, carta e menu food non riscritti nelle pagine."
+  echo "            Il sito funziona comunque; il controllo su GitHub segnalerà le pagine da aggiornare."
+  exit 0
+fi
+
+# pages with changes not meant for this commit: never added here
+dirty=""
+for f in *.html; do
+  git diff --quiet -- "$f" || dirty="$dirty $f "
+done
+
+node deploy/genera-html.js >/dev/null || exit 1
+
+for f in *.html; do
+  git diff --quiet -- "$f" && continue
+  case "$dirty" in
+    *" $f "*) echo "pre-commit: $f ha modifiche non aggiunte al commit: rieseguire node deploy/genera-html.js e aggiungerla a mano." ;;
+    *) git add -- "$f"; echo "pre-commit: $f aggiornata dai file .properties" ;;
+  esac
+done
+exit 0

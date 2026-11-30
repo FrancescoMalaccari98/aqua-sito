@@ -3,95 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La carta — Aqua cocktail bar, Civitanova Marche</title>
-  <meta name="description" content="La carta di Aqua, cocktail bar a Civitanova Marche: signature, cocktail pre e after dinner, gin tonic, vini, champagne, distillati e analcolici.">
-  <meta name="theme-color" content="#0E1514">
-  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
-  <link rel="manifest" href="manifest.webmanifest?v=2">
-  <!-- Link preview when the menu link is shared (WhatsApp, Facebook…). Replace the domain if it changes. -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Aqua cocktail bar">
-  <meta property="og:title" content="La carta — Aqua cocktail bar, Civitanova Marche">
-  <meta property="og:description" content="Signature, cocktail, gin tonic, vini, champagne e distillati: la carta di Aqua, cocktail bar a Civitanova Marche.">
-  <meta property="og:image" content="https://francescomalaccari98.github.io/aqua-sito/assets/img/foto-edc43d0e7129.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="795">
-  <meta property="og:url" content="https://francescomalaccari98.github.io/aqua-sito/carta.html">
-  <meta property="og:locale" content="it_IT">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://francescomalaccari98.github.io/aqua-sito/carta.html">
-  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/fonts.css?v=27">
-  <link rel="stylesheet" href="assets/css/style.css?v=52">
+  <title>La carta — Aqua</title>
+  <!-- Old address of the carta: the page now lives at "menu" (menu.html).
+       On Aruba the .htaccess already redirects carta.html to /menu; this page covers GitHub Pages
+       and any server without redirects. The #section (e.g. #vini) is kept. -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://francescomalaccari98.github.io/aqua-sito/menu">
+  <script>location.replace('menu' + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=menu">
 </head>
-<body class="carta-page">
-  <a class="skip" href="#contenuto">Vai al contenuto</a>
-  <!-- Fixed background behind the menu: the photo is chosen in data/foto.properties (carta.sfondo.foto) -->
-  <div class="carta-bg" aria-hidden="true"><img data-foto="carta.sfondo" alt=""></div>
-
-  <header class="legal-top">
-    <div class="wrap legal-top__inner">
-      <a class="wordmark" href="index.html" aria-label="Aqua, vai al sito"><svg class="logo" viewBox="0 0 1084 302" aria-hidden="true" focusable="false"><use href="assets/brand/logo.svg#aqua"></use></svg></a>
-      <button class="link-arrow site-menu-btn" type="button" data-menu-toggle data-label-open="Il sito: apri il menu" aria-controls="mobile-menu" aria-expanded="false" aria-label="Il sito: apri il menu">Il sito <span class="site-menu-btn__ico" aria-hidden="true"></span></button>
-    </div>
-  </header>
-
-  <!-- The site's navigation menu, opened by "Il sito" without leaving this page (assets/js/menu.js) -->
-  <div class="mobile-menu mobile-menu--pages" id="mobile-menu" data-menu-everywhere hidden>
-    <div class="mobile-menu__top">
-      <a class="wordmark" href="index.html" aria-label="Aqua, vai al sito"><svg class="logo" viewBox="0 0 1084 302" aria-hidden="true" focusable="false"><use href="assets/brand/logo.svg#aqua"></use></svg></a>
-      <button class="burger mobile-menu__close" type="button" data-menu-toggle="close" aria-controls="mobile-menu" aria-expanded="false" aria-label="Chiudi il menu"><span></span><span></span></button>
-    </div>
-    <nav aria-label="Menu del sito">
-      <ol class="mobile-menu__list">
-        <li><a href="index.html#filosofia"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#coppa"></use></svg>Filosofia</a></li>
-        <!-- Tapping "La carta" opens its categories (filled from data/menu.properties) -->
-        <li class="mobile-menu__carta"><a href="carta.html" data-carta-toggle aria-expanded="false" aria-controls="mobile-menu-carta"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#martini"></use></svg>La carta<span class="mobile-menu__more" aria-hidden="true"></span></a>
-          <ul class="mobile-menu__sub" id="mobile-menu-carta" data-carta-links="tutta" aria-label="Categorie della carta" hidden></ul></li>
-        <li><a href="food.html"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#piatto"></use></svg>Menu food</a></li>
-        <li><a href="index.html#rito"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#tumbler"></use></svg>Il rito</a></li>
-        <li><a href="index.html#bar"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#highball"></use></svg>Il bar</a></li>
-        <li><a href="index.html#contatti"><svg class="mobile-menu__ico" aria-hidden="true" focusable="false"><use href="assets/icons/bicchieri.svg?v=2#calice"></use></svg>Dove siamo</a></li>
-      </ol>
-    </nav>
-    <div class="mobile-menu__bottom">
-      <svg class="mobile-menu__q" viewBox="0 0 488 476" aria-hidden="true" focusable="false"><use href="assets/brand/logo.svg#q"></use></svg>
-      <p class="mobile-menu__foot"><span>Corso Umberto I, 31</span><span>Civitanova Marche</span></p>
-    </div>
-  </div>
-
-  <!-- All menu content comes from data/menu.properties (see assets/js/carta.js) -->
-  <main id="contenuto" class="carta wrap" data-carta-page>
-    <p class="eyebrow">Aqua · Cocktail bar</p>
-    <h1 class="display">La <em>carta</em></h1>
-    <p class="carta__lead">Accanto ai cocktail trovate il bicchiere in cui ve li serviamo.</p>
-    <p class="carta__switch"><a class="link-arrow" href="food.html">Il menu food <span aria-hidden="true">→</span></a></p>
-
-    <nav class="carta__nav" aria-label="Categorie della carta" data-carta-nav></nav>
-
-    <div data-carta-body>
-      <noscript><p class="carta__error">Per vedere la carta serve JavaScript attivo. Chiedete pure al bancone.</p></noscript>
-    </div>
-
-    <aside class="carta__info" aria-label="Informazioni">
-      <h2>Come serviamo</h2>
-      <ul class="legend" data-carta-legend></ul>
-    </aside>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap site-footer__inner">
-      <p class="site-footer__mark" aria-hidden="true"><svg viewBox="0 0 1084 302" focusable="false"><use href="assets/brand/logo.svg#aqua"></use></svg></p>
-      <p class="site-footer__small">© 2026 Aqua<span class="hide-sm"> cocktail bar · Corso Umberto I, 31 · Civitanova Marche (MC)</span></p>
-      <p class="site-footer__small site-footer__legal"><a href="privacy.html#privacy">Privacy</a> · <a href="privacy.html#cookie">Cookie</a></p>
-      <a class="site-footer__top" href="index.html">Vai al sito</a>
-    </div>
-  </footer>
-
-  <script src="assets/js/properties.js?v=2" defer></script>
-  <script src="assets/js/menu.js?v=1" defer></script>
-  <script src="assets/js/carta.js?v=39" defer></script>
+<body style="background:#0E1514;color:#EDE6D8;font-family:system-ui,sans-serif">
+  <p style="padding:24px">La carta si è spostata: <a href="menu" style="color:#B89A5E">apri la carta</a>.</p>
 </body>
 </html>
