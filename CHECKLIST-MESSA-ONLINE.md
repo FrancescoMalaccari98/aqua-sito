@@ -52,14 +52,15 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 | 2.3 | Attivare il **certificato SSL** sul dominio (per `https://`) | Pannello Aruba | BLOCCANTE |
 | 2.4 | Creare la **casella email** sul dominio, se si usa quella come contatto (punto 1.5) | Pannello Aruba | CONSIGLIATO |
 | 2.5 | Aggiornare la **privacy per Aruba**: hosting Aruba S.p.A. al posto di GitHub, togliere la parte sul trasferimento negli Stati Uniti, aggiungere il fornitore email | LO FACCIO IO, con i dati del punto 1.2 | BLOCCANTE |
-| 2.6 | Completare i **dati strutturati per Google** (telefono, email; aggiungere anche il menu food) | LO FACCIO IO, con i dati dei punti 1.4 e 1.5 | CONSIGLIATO |
+| 2.6 | Completare i **dati strutturati per Google**: telefono, email, Instagram (`sameAs`) e la posizione sulla mappa (`geo`, da prendere dal segnaposto della scheda Google Maps). Il menu food è già aggiunto | LO FACCIO IO, con i dati dei punti 1.4 e 1.5 | CONSIGLIATO |
 | 2.7 | **Rigenerare il pacchetto** `aqua-aruba.zip` con il dominio (`deploy/crea-pacchetto-aruba.sh tuodominio.it`) e controllare che non dia più avvisi | LO FACCIO IO, al tuo via | BLOCCANTE |
 | 2.8 | **Caricare** il contenuto del pacchetto via FTP ed eliminare la pagina provvisoria di Aruba | DOCUMENTAZIONE.md, 7.5 | BLOCCANTE |
 | 2.9 | **Attivare il reindirizzamento a `https://www`** nel `.htaccess`, solo dopo che l'SSL funziona | DOCUMENTAZIONE.md, capitolo 8 | CONSIGLIATO |
 | 2.10 | **Controlli dopo la pubblicazione** (pagine, video, carta, 404, telefono, accenti, anteprime) | DOCUMENTAZIONE.md, capitolo 9 | BLOCCANTE |
 | 2.11 | **Prova finale su un iPhone vero**: video in alto (anche con risparmio energetico), QR code stampato, tasti telefono ed email, scorrimento tra le categorie della carta | Francesco / titolare | CONSIGLIATO |
 | 2.12 | **Google Search Console**: registrare il dominio e inviare la sitemap | Titolare / Francesco | CONSIGLIATO |
-| 2.13 | Aggiornare le date `lastmod` della **sitemap** al momento della pubblicazione | LO FACCIO IO | CONSIGLIATO |
+| 2.13 | Aggiornare le date `lastmod` della **sitemap** al momento della pubblicazione (ultimo aggiornamento: 30/11) | LO FACCIO IO | CONSIGLIATO |
+| 2.14 | **Carta e menu food leggibili senza JavaScript**: oggi le voci le costruisce il browser dai file `.properties`; Google le legge con ritardo, altri motori e le anteprime social vedono la pagina vuota. Far scrivere le voci direttamente nella pagina quando si crea il pacchetto per Aruba (senza cambiare come si aggiorna la carta) | LO FACCIO IO | CONSIGLIATO |
 
 ---
 
@@ -87,6 +88,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 - Carta reale del locale (Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria, Salato) con bicchieri; ricette di Passion Aqua, Malessere, Ladies & Gentlemen, Scriptorium Sunset, Nautilus
 - Prezzi dei cocktail ricontrollati sul listino del 25/11: tutti a 8 € tranne Boulevardier, Margarita, Martini Cocktail e Dirty Martini a 10 €, Sour a 9 €; gin tonic 8 / 10 / 12 € (base / premium / premium +). Vodka Tini in carta a 8 € (non è nel listino del 25/11: prezzo da confermare)
+- SEO (30/11): titoli con "Civitanova Marche"; descrizioni di carta e menu food aggiornate (sotto i 155 caratteri); `canonical` anche sulla privacy; date della sitemap; dati strutturati con menu food, logo, fascia di prezzo (€€) e valuta; il pacchetto per Aruba mette il dominio anche nella privacy
 - Menu food (30/11): aggiunti Vitello tonnato, Parmigiana e Vellutata di stagione; tolto il Roast beef; "Fagioli e salsiccia" diventa "Fagioli, salsiccia e guanciale" (tutti a 3 €)
 - Signature: tolta la frase "chiedeteci come sono fatte" (ora c'è "Le creazioni della casa, nate al bancone di Aqua.")
 - Modifiche del 27/11: Vini prima dello Champagne; succhi pesca, pera, ACE e mirtillo; I Sour senza albume; Coca-Cola e Coca-Cola Zero separate; nuovo Cocktail San Pellegrino a 4 € (Alcol free); tolto il gin Bickens, al suo posto "Gin tonic base" a 8 €

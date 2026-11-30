@@ -40,7 +40,7 @@ rsync -a "${EXCLUDE[@]}" assets data "$STAGE/"
 # ---------- Final domain ----------
 if [ -n "$DOMAIN" ]; then
   NEW_URL="https://www.${DOMAIN}/"
-  for f in index.html carta.html food.html robots.txt sitemap.xml; do
+  for f in index.html carta.html food.html privacy.html robots.txt sitemap.xml; do
     sed -i '' "s#${GITHUB_URL}#${NEW_URL}#g" "$STAGE/$f"
   done
   sed -i '' "s#tuodominio\.it#${DOMAIN}#g" "$STAGE/.htaccess"
@@ -51,7 +51,7 @@ else
 fi
 
 # ---------- Checks before publishing (warnings only) ----------
-if grep -q 'github.io' "$STAGE"/index.html "$STAGE"/carta.html "$STAGE"/food.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml; then
+if grep -q 'github.io' "$STAGE"/index.html "$STAGE"/carta.html "$STAGE"/food.html "$STAGE"/privacy.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml; then
   [ -n "$DOMAIN" ] && warn "è rimasto un indirizzo github.io nelle pagine."
 fi
 grep -q '000 000 0000\|ciao@aqua.bar' "$STAGE/index.html" && warn "telefono/email della home sono ancora segnaposto (index.html, sezione Dove siamo)."

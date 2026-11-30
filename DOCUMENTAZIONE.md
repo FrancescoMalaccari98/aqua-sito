@@ -288,8 +288,9 @@ deploy/crea-pacchetto-aruba.sh tuodominio.it
 
    | File | Cosa cambia |
    |---|---|
-   | `index.html` | anteprima social (`og:image`, `og:url`), `canonical`, dati strutturati (`url`, `image`, `hasMenu`) |
+   | `index.html` | anteprima social (`og:image`, `og:url`), `canonical`, dati strutturati (`url`, `image`, `logo`, `hasMenu`) |
    | `carta.html`, `food.html` | `og:image`, `og:url`, `canonical` |
+   | `privacy.html` | `canonical` |
    | `robots.txt` | riga `Sitemap:` |
    | `sitemap.xml` | tutte le righe `<loc>` |
    | `.htaccess` | il dominio nel blocco HTTPS (che resta disattivato, vedi capitolo 8) |
