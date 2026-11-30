@@ -5,7 +5,7 @@ dati da ricevere, decisioni da prendere, passaggi tecnici e altri aspetti.
 **Si aggiorna man mano**: quando arriva un'informazione la voce passa in fondo, tra le cose fatte;
 quando emerge qualcosa di nuovo si aggiunge qui.
 
-Ultimo aggiornamento: **25/11/2026** · Inaugurazione: **giovedì 3/12/2026, ore 19:00** (rimandata dal 26/11)
+Ultimo aggiornamento: **30/11/2026** · Inaugurazione: **giovedì 3/12/2026, ore 19:00** (rimandata dal 26/11)
 Riprende e aggiorna il documento `Aqua_checklist_messa_online.docx` del 13/11/2026.
 
 **Legenda priorità**
@@ -87,6 +87,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 - Carta reale del locale (Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria, Salato) con bicchieri; ricette di Passion Aqua, Malessere, Ladies & Gentlemen, Scriptorium Sunset, Nautilus
 - Prezzi dei cocktail ricontrollati sul listino del 25/11: tutti a 8 € tranne Boulevardier, Margarita, Martini Cocktail e Dirty Martini a 10 €, Sour a 9 €; gin tonic 8 / 10 / 12 € (base / premium / premium +). Vodka Tini in carta a 8 € (non è nel listino del 25/11: prezzo da confermare)
+- Menu food (30/11): aggiunti Vitello tonnato, Parmigiana e Vellutata di stagione; tolto il Roast beef; "Fagioli e salsiccia" diventa "Fagioli, salsiccia e guanciale" (tutti a 3 €)
 - Signature: tolta la frase "chiedeteci come sono fatte" (ora c'è "Le creazioni della casa, nate al bancone di Aqua.")
 - Modifiche del 27/11: Vini prima dello Champagne; succhi pesca, pera, ACE e mirtillo; I Sour senza albume; Coca-Cola e Coca-Cola Zero separate; nuovo Cocktail San Pellegrino a 4 € (Alcol free); tolto il gin Bickens, al suo posto "Gin tonic base" a 8 €
 - Caffetteria, pasticceria e salato ricontrollati sul listino del 25/11; aggiunti Ginseng piccolo (1,50 €) e grande (1,80 €)
