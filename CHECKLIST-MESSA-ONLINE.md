@@ -25,7 +25,6 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 | 1.3 | **Partita IVA e dati societari nel footer**: verificare con il commercialista se vanno indicati (art. 35 DPR 633/1972; per le società anche sede, REA e capitale sociale, art. 2250 c.c.) | Footer di tutte le pagine | BLOCCANTE |
 | 1.4 | **Telefono per le prenotazioni** (e se risponde su WhatsApp, in che orari): non c'è ancora (30/11). Il blocco "Scriveteci" della home è tolto finché manca | Home › Dove siamo e dati strutturati per Google | DA RICEVERE |
 | 1.5 | **Email di contatto**: non c'è ancora (30/11); se sul dominio (es. `info@…`), va creata su Aruba | Home › Dove siamo | DA RICEVERE |
-| 1.7 | **Carta — bicchiere di Sofia** (signature) | `data/menu.properties` | CONSIGLIATO |
 | 1.8 | **Armand de Brignac: quale versione** (Brut Gold, Rosé…) per scrivere il nome completo; oggi "Armand de Brignac", 450 € | `data/menu.properties` | CONSIGLIATO |
 | 1.9c | **Carta dei vini aggiornata**: il file "Carta Vini aqua bruno.docx" ricevuto il 27/11 è identico a quello del 25/11. Se esiste una versione nuova, farsela mandare; eventuali birre | `data/menu.properties`, Vini | DA CONFERMARE |
 | 1.10 | **Didascalia della foto in Filosofia**: "Old Fashioned affumicato al legno di ciliegio" (gli altri testi della home sono confermati) | `index.html` | CONSIGLIATO |
@@ -76,13 +75,14 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 ## 5. Già fatto
 
-- Carta reale del locale (Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria, Salato) con bicchieri; ricette di Passion Aqua, Malessere, Ladies & Gentlemen, Scriptorium Sunset, Nautilus
+- Carta reale del locale (Signature, Pre dinner, After dinner, Gin tonic, Alcol free, Vini, Champagne, Amari e distillati, Caffetteria, Pasticceria) con bicchieri; ricette di Passion Aqua, Malessere, Ladies & Gentlemen, Scriptorium Sunset, Nautilus
 - Prezzi dei cocktail ricontrollati sul listino del 25/11: tutti a 8 € tranne Boulevardier, Margarita, Martini Cocktail e Dirty Martini a 10 €, Sour a 9 €; gin tonic 8 / 10 / 12 € (base / premium / premium +). Vodka Tini a 8 € (confermato il 30/11)
 - Risposte del 30/11 (carta): signature tutte a 9 €, tolti Rolex BR1 e Old Man, ricetta di Sofia (vodka, lampone rosa, limone); prezzi degli ultimi 4 champagne (Dom Pérignon Rosé 600, Armand de Brignac 450, Laurent-Perrier Blanc de Blancs 180, Moët Ice Impérial 130); whiskey tutti a 8 € con Jack Daniel's e Jack Daniel's Honey; vini in bottiglia e al calice (6 € per tutti) su due colonne con icone di bottiglia e calice; Campari Soda 3,50 €, Vodka Tini 8 € confermato; gin tonic nel tumbler alto (il bicchiere "Highball" ora si chiama "Tumbler alto"); tolta la frase sul supplemento di 1 € per il servizio al tavolo
 - Risposte del 30/11 (menu food): tolto il prosciutto a coltello, "Vellutata di verdure", nota sugli allergeni ("chiedete al personale")
 - Risposte del 30/11 (home): testi confermati; tolto "e ghiaccio limpido tagliato a mano, ogni giorno"; tolti i numeri 24 / 5 / 0 con le loro linee; citazione firmata "Il nostro capo barman" confermata; Instagram `@aqua_cvt` (anche nei dati per Google); telefono ed email tolti finché non ci sono
 - Apertura (non più "inaugurazione"): giovedì 3/12/2026 alle 18:00, chiusura alle 02:00; conto alla rovescia, avvisi e stato "Aperto ora · fino alle 02:00" calcolati con l'orario speciale (provato con date simulate), orario speciale anche nei dati per Google
 - Pacchetto per Aruba: i file sono nella radice dello zip, pronto da estrarre nella cartella del sito
+- 1/12: Sofia nella coppa; il Salato (tramezzino e croissant salato, 3,50 €) passa dalla carta al menu food
 - Dominio: **www.aquacivitanova.it**, acquistato su Aruba con l'Hosting Linux (1/12). Primo pacchetto `aqua-aruba.zip` creato con il dominio e provato su Apache
 - Indirizzi senza `.html` (1/12): carta su `/menu` (file `menu.html`), menu food su `/food`, privacy su `/privacy`; vecchi indirizzi reindirizzati (`/carta.html#vini` → `/menu#vini`); regole nel `.htaccess` provate su Apache; funziona anche su GitHub Pages; server di prova `deploy/server-locale.py`
 - Carta e menu food scritti nelle pagine (30/11): tutti i prodotti, descrizioni e prezzi leggibili da Google e senza JavaScript, generati dai file `.properties` (`deploy/genera-html.js`) a ogni commit e nel pacchetto Aruba; carta come dati strutturati `schema.org/Menu`; controllo automatico su GitHub. Verificato: con JavaScript la grafica è identica al pixel e la pagina non viene ridisegnata
