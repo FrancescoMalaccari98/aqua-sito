@@ -53,6 +53,9 @@ if [ -n "$DOMAIN" ]; then
     sed -i '' "s#${GITHUB_URL}#${NEW_URL}#g" "$STAGE/$f"
   done
   sed -i '' "s#tuodominio\.it#${DOMAIN}#g" "$STAGE/.htaccess"
+  # privacy: on Aruba the host is Aruba S.p.A. (EU servers), not GitHub (USA)
+  perl -0pi -e 's#<strong>GitHub, Inc\.</strong> \(servizio GitHub Pages\)#<strong>Aruba S.p.A.</strong> (Italia, servizio Hosting Linux)#; s#<p>GitHub, Inc\. ha sede negli Stati Uniti\..*?</p>#<p>Il sito è ospitato da Aruba S.p.A. su server nell\x27Unione europea: i dati di navigazione non vengono trasferiti fuori dall\x27Unione europea.</p>#s' "$STAGE/privacy.html"
+  say "Privacy del pacchetto: hosting Aruba S.p.A., nessun trasferimento fuori dall'UE."
   say "Indirizzo del sito nel pacchetto: ${NEW_URL}"
 else
   warn "nessun dominio indicato: canonical, anteprime social e sitemap puntano ancora a GitHub."

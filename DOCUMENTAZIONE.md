@@ -357,6 +357,7 @@ deploy/crea-pacchetto-aruba.sh tuodominio.it
    | `index.html` | anteprima social (`og:image`, `og:url`), `canonical`, dati strutturati (`url`, `image`, `logo`, `hasMenu`) |
    | `menu.html`, `food.html` | `og:image`, `og:url`, `canonical`, indirizzo nei dati strutturati della carta |
    | `carta.html` (ponte verso `/menu`) | `canonical` |
+   | `privacy.html` (testo) | hosting **Aruba S.p.A.** al posto di GitHub e nessun trasferimento fuori dall'UE (la copia su GitHub resta con GitHub) |
    | `privacy.html` | `canonical` |
    | `robots.txt` | riga `Sitemap:` |
    | `sitemap.xml` | tutte le righe `<loc>` |

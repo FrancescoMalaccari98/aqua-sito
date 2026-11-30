@@ -21,7 +21,6 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 | # | Cosa manca | Dove va | Priorità |
 |---|---|---|---|
-| 1.1 | **Dominio definitivo** (es. `aquacocktailbar.it`): il titolare sta attivando l'abbonamento Aruba (30/11) | Pacchetto per Aruba, anteprime social, sitemap, QR code | BLOCCANTE |
 | 1.2 | **Dati del titolare per la privacy**: ragione sociale, sede legale, email per la privacy, fornitore della casella email | `privacy.html`, punti 1 e 5 (oggi riquadri gialli "da completare", visibili a tutti) | BLOCCANTE |
 | 1.3 | **Partita IVA e dati societari nel footer**: verificare con il commercialista se vanno indicati (art. 35 DPR 633/1972; per le società anche sede, REA e capitale sociale, art. 2250 c.c.) | Footer di tutte le pagine | BLOCCANTE |
 | 1.4 | **Telefono per le prenotazioni** (e se risponde su WhatsApp, in che orari): non c'è ancora (30/11). Il blocco "Scriveteci" della home è tolto finché manca | Home › Dove siamo e dati strutturati per Google | DA RICEVERE |
@@ -39,19 +38,18 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 | # | Cosa fare | Chi | Priorità |
 |---|---|---|---|
-| 2.1 | Acquistare/attivare **dominio + Hosting Linux** su Aruba | Titolare | BLOCCANTE |
 | 2.2 | Recuperare le **credenziali FTP** dal pannello Aruba (host, utente, password) | Titolare / Francesco | BLOCCANTE |
 | 2.3 | Attivare il **certificato SSL** sul dominio (per `https://`) | Pannello Aruba | BLOCCANTE |
 | 2.4 | Creare la **casella email** sul dominio, se si usa quella come contatto (punto 1.5) | Pannello Aruba | CONSIGLIATO |
 | 2.5 | Aggiornare la **privacy per Aruba**: hosting Aruba S.p.A. al posto di GitHub, togliere la parte sul trasferimento negli Stati Uniti, aggiungere il fornitore email | LO FACCIO IO, con i dati del punto 1.2 | BLOCCANTE |
 | 2.6 | Completare i **dati strutturati per Google**: telefono, email, Instagram (`sameAs`) e la posizione sulla mappa (`geo`, da prendere dal segnaposto della scheda Google Maps). Il menu food è già aggiunto | LO FACCIO IO, con i dati dei punti 1.4 e 1.5 | CONSIGLIATO |
-| 2.7 | **Rigenerare il pacchetto** `aqua-aruba.zip` con il dominio (`deploy/crea-pacchetto-aruba.sh tuodominio.it`) e controllare che non dia più avvisi | LO FACCIO IO, al tuo via | BLOCCANTE |
+| 2.7 | **Rigenerare il pacchetto** quando cambiano i contenuti (privacy, telefono, carta…): `deploy/crea-pacchetto-aruba.sh aquacivitanova.it`. Prima versione creata l'1/12 | LO FACCIO IO | BLOCCANTE |
 | 2.8 | **Caricare** lo zip via FTP nella cartella del sito ed estrarlo lì (i file sono nella radice dello zip; se il pannello Aruba non estrae gli zip, estrarlo sul Mac e caricare i file), poi eliminare la pagina provvisoria di Aruba. Lo fa il titolare/Francesco a mano | DOCUMENTAZIONE.md, 7.5 | BLOCCANTE |
 | 2.9 | **Attivare il reindirizzamento a `https://www`** nel `.htaccess`, solo dopo che l'SSL funziona | DOCUMENTAZIONE.md, capitolo 8 | CONSIGLIATO |
 | 2.10 | **Controlli dopo la pubblicazione** (pagine, video, carta, 404, telefono, accenti, anteprime) | DOCUMENTAZIONE.md, capitolo 9 | BLOCCANTE |
 | 2.11 | **Prova finale su un iPhone vero**: video in alto (anche con risparmio energetico), QR code stampato, tasti telefono ed email, scorrimento tra le categorie della carta | Francesco / titolare | CONSIGLIATO |
 | 2.12 | **Google Search Console**: registrare il dominio e inviare la sitemap | Titolare / Francesco | CONSIGLIATO |
-| 2.13 | Aggiornare le date `lastmod` della **sitemap** al momento della pubblicazione (ultimo aggiornamento: 30/11) | LO FACCIO IO | CONSIGLIATO |
+| 2.13 | Aggiornare le date `lastmod` della **sitemap** al momento della pubblicazione (ultimo aggiornamento: 1/12) | LO FACCIO IO | CONSIGLIATO |
 | 2.14 | **Node.js sul computer che pubblica**: serve a scrivere carta e menu food nelle pagine (motori di ricerca). Su un computer nuovo, una volta: installare Node.js e, dalla cartella del progetto, `git config core.hooksPath .githooks` (DOCUMENTAZIONE.md, 4.3) | Francesco | CONSIGLIATO |
 
 ---
@@ -85,6 +83,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 - Risposte del 30/11 (home): testi confermati; tolto "e ghiaccio limpido tagliato a mano, ogni giorno"; tolti i numeri 24 / 5 / 0 con le loro linee; citazione firmata "Il nostro capo barman" confermata; Instagram `@aqua_cvt` (anche nei dati per Google); telefono ed email tolti finché non ci sono
 - Apertura (non più "inaugurazione"): giovedì 3/12/2026 alle 18:00, chiusura alle 02:00; conto alla rovescia, avvisi e stato "Aperto ora · fino alle 02:00" calcolati con l'orario speciale (provato con date simulate), orario speciale anche nei dati per Google
 - Pacchetto per Aruba: i file sono nella radice dello zip, pronto da estrarre nella cartella del sito
+- Dominio: **www.aquacivitanova.it**, acquistato su Aruba con l'Hosting Linux (1/12). Primo pacchetto `aqua-aruba.zip` creato con il dominio e provato su Apache
 - Indirizzi senza `.html` (1/12): carta su `/menu` (file `menu.html`), menu food su `/food`, privacy su `/privacy`; vecchi indirizzi reindirizzati (`/carta.html#vini` → `/menu#vini`); regole nel `.htaccess` provate su Apache; funziona anche su GitHub Pages; server di prova `deploy/server-locale.py`
 - Carta e menu food scritti nelle pagine (30/11): tutti i prodotti, descrizioni e prezzi leggibili da Google e senza JavaScript, generati dai file `.properties` (`deploy/genera-html.js`) a ogni commit e nel pacchetto Aruba; carta come dati strutturati `schema.org/Menu`; controllo automatico su GitHub. Verificato: con JavaScript la grafica è identica al pixel e la pagina non viene ridisegnata
 - Menu food: "Polpetta" diventa "Polpettine al sugo"
