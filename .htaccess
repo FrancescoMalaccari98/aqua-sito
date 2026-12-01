@@ -23,8 +23,10 @@ AddDefaultCharset UTF-8
 </IfModule>
 
 # ---------- HTTPS e www ----------
-# ATTIVARE SOLO DOPO che il certificato SSL funziona: togliere il "#" all'inizio delle 6 righe
-# e sostituire tuodominio.it con il dominio reale.
+# SU ARUBA NON SERVE E NON VA ATTIVATO: il server di Aruba porta già da solo ogni visita
+# su https://www. (verificato l'1/12/2026). Attivarlo qui creerebbe "troppi reindirizzamenti",
+# perché dietro il server di Aruba il sito riceve le richieste come http.
+# Resta solo per un eventuale altro hosting che non lo faccia da sé.
 # <IfModule mod_rewrite.c>
 #   RewriteEngine On
 #   RewriteCond %{HTTPS} off [OR]
@@ -38,13 +40,18 @@ AddDefaultCharset UTF-8
 # la sezione dopo il # (es. /carta.html#vini) viene conservata dal browser.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # i reindirizzamenti puntano direttamente a https:// (dietro il server di Aruba il sito riceve
+  # le richieste come http: senza questo ci sarebbe un passaggio in più); http solo in prova sul computer
+  RewriteRule ^ - [E=AQUA_PROTO:https]
+  RewriteCond %{HTTP_HOST} ^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  RewriteRule ^ - [E=AQUA_PROTO:http]
   # la vecchia pagina della carta e la home con il nome del file
-  RewriteRule ^carta(\.html)?$ /menu [R=301,L]
-  RewriteRule ^index\.html$ / [R=301,L]
+  RewriteRule ^carta(\.html)?$ %{ENV:AQUA_PROTO}://%{HTTP_HOST}/menu [R=301,L]
+  RewriteRule ^index\.html$ %{ENV:AQUA_PROTO}://%{HTTP_HOST}/ [R=301,L]
   # qualsiasi pagina chiesta con ".html" → lo stesso indirizzo senza
   RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.html[?\s]
   RewriteCond %1 !^404$
-  RewriteRule ^ /%1 [R=301,L]
+  RewriteRule ^ %{ENV:AQUA_PROTO}://%{HTTP_HOST}/%1 [R=301,L]
   # /menu → menu.html (vale per ogni pagina che esiste come file .html)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

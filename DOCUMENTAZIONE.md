@@ -442,6 +442,13 @@ speciali perché il sito non scrive niente sul server.
 **In alternativa a FTP:** il **File Manager** del pannello Aruba permette di caricare file e cartelle
 dal browser; comodo per piccoli aggiornamenti, più lento per il primo caricamento.
 
+### Dopo ogni caricamento: svuotare la cache di Aruba
+
+Aruba conserva una copia delle pagine (**HiSpeed Cache**) per servirle più in fretta: dopo un
+caricamento la home può mostrare ancora la versione precedente (per esempio la pagina provvisoria
+di Aruba). Nel pannello di controllo Aruba, nella gestione dell'Hosting Linux, aprire **HiSpeed Cache**
+e usare **Svuota cache**; poi ricaricare la pagina nel browser.
+
 ### 7.6 HTTPS e indirizzo con/senza www
 
 - Attivare il certificato SSL dal pannello e attendere che sia operativo (`https://www.tuodominio.it`
@@ -476,6 +483,10 @@ incluso nel pacchetto per Aruba. Il server Apache di Aruba lo legge da solo. Il 
   aggiornati; stili, script, font, foto e video conservati 30 giorni, i font un anno);
 - aggiunge alcune **protezioni di base** e impedisce l'elenco dei file nelle cartelle;
 - contiene, **disattivato**, il reindirizzamento di tutto il sito a `https://www.`.
+
+**Su Aruba il reindirizzamento HTTPS non va attivato**: il server di Aruba porta già da solo ogni
+visita su `https://www.` (verificato l'1/12/2026), e attivarlo anche qui crea "troppi reindirizzamenti".
+Le istruzioni che seguono valgono solo per un altro hosting che non lo faccia da sé.
 
 **Attivare il reindirizzamento HTTPS** (solo dopo che il certificato SSL funziona, vedi 7.6):
 aprire `.htaccess` con un editor di testo, togliere il `#` all'inizio delle 6 righe del blocco
