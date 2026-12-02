@@ -96,7 +96,7 @@ const menuJsonLd = (model, name, url) => {
         const offers = [v.prezzo && offer(v.prezzo, v.bottiglia ? 'Calice' : ''), v.bottiglia && offer(v.bottiglia, 'Bottiglia')].filter(Boolean);
         return {
           '@type': 'MenuItem',
-          name: v.nome,
+          name: v.nome.replace(/\u00AD/g, ''), // without the invisible hyphens (they are only for line breaks)
           ...(v.ingredienti && { description: v.ingredienti }),
           ...(offers.length && { offers: offers.length === 1 ? offers[0] : offers }),
         };

@@ -75,12 +75,12 @@
       : `<span class="${cls}">${cur} ${esc(value)}${sr}</span>`;
   };
   const price = (model, v) => amount(model, v.prezzo);
-  // both prices (e.g. the wines): two columns at the end of the line, bottle then glass
+  // both prices (e.g. the wines): two columns at the end of the line, glass then bottle
   const twoPrices = (v) => Boolean(v.prezzo && v.bottiglia);
 
   const drink = (model, v) => {
     const prices = twoPrices(v)
-      ? `<span class="drink__prices">${amount(model, v.bottiglia, 'bottle', 'in bottiglia')}${amount(model, v.prezzo, 'glass', 'al calice')}</span>`
+      ? `<span class="drink__prices">${amount(model, v.prezzo, 'glass', 'al calice')}${amount(model, v.bottiglia, 'bottle', 'in bottiglia')}</span>`
       : price(model, v);
     return `
     <li class="drink"${v.bicchiere ? ` data-glass="${esc(v.bicchiere)}"` : ''}>
@@ -94,7 +94,7 @@
   // headings of the two price columns, with the bottle and glass icons
   const columns = () => {
     const col = (icon, label) => `<span class="drinks__col"><svg aria-hidden="true" focusable="false"><use href="${ICONS}#${icon}"></use></svg>${label}</span>`;
-    return `<li class="drinks__cols" aria-hidden="true">${col('bottiglia', 'Bottiglia')}${col('calice', 'Calice')}</li>`;
+    return `<li class="drinks__cols" aria-hidden="true">${col('calice', 'Calice')}${col('bottiglia', 'Bottiglia')}</li>`;
   };
 
   // A category's items, with a small heading each time the group changes (e.g. the gin families)

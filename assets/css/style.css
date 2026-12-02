@@ -835,6 +835,10 @@ img[data-foto]:not([src]) { visibility: hidden; }
 .carta .drinks { animation: none; }
 .carta .drink { padding: 18px 0; }
 .carta .drink__name { font-size: clamp(22px, 5.4vw, 30px); }
+/* a very long single word never pushes the price columns out of line on narrow phones: it breaks
+   where the .properties file allows it (invisible hyphen ­, e.g. Gewürz­traminer), otherwise
+   as a last resort anywhere */
+.carta .drink__name { overflow-wrap: break-word; min-width: 0; }
 .carta .drink:hover .drink__name, .carta .drink.is-active .drink__name { transform: none; }
 /* Ingredients on one line whenever there is room. The size follows the width of the list:
    (list width - icon column) × 0.023 is the largest size at which the longest recipe on the menu
@@ -854,8 +858,8 @@ img[data-foto]:not([src]) { visibility: hidden; }
   .carta .drink { column-gap: 12px; grid-template-columns: 26px auto minmax(16px, 1fr) auto; }
   .carta .drinks--plain .drink { grid-template-columns: auto minmax(16px, 1fr) auto; }
   .carta .drink__glass svg { width: 24px; height: 24px; }
-  .drink__prices, .drinks__cols { gap: 10px; }
-  .drink__prices .drink__price, .drinks__col { width: 52px; }
+  .drink__prices, .drinks__cols { gap: 12px; }
+  .drink__prices .drink__price, .drinks__col { width: 58px; }
   .drink__prices .drink__price { font-size: 20px; }
   .drinks__col { font-size: 9px; letter-spacing: .14em; }
 }
