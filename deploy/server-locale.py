@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aqua — server to try the site on this computer (see DOCUMENTAZIONE.md, 6.3).
 
-Like GitHub Pages and the .htaccess on Aruba, it opens the pages without ".html":
+Like the .htaccess on Aruba, it opens the pages without ".html":
 /menu → menu.html, /food → food.html, /privacy → privacy.html; a missing address gets 404.html.
 
 Usage, from the project folder:   python3 deploy/server-locale.py   (then http://localhost:8080/)

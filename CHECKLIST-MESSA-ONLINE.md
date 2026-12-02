@@ -5,7 +5,7 @@ dati da ricevere, decisioni da prendere, passaggi tecnici e altri aspetti.
 **Si aggiorna man mano**: quando arriva un'informazione la voce passa in fondo, tra le cose fatte;
 quando emerge qualcosa di nuovo si aggiunge qui.
 
-Ultimo aggiornamento: **1/12/2026** · Apertura: **giovedì 3/12/2026, dalle 18:00 alle 02:00**
+Ultimo aggiornamento: **2/12/2026** · Apertura: **giovedì 3/12/2026, dalle 18:00 alle 02:00**
 Riprende e aggiorna il documento `Aqua_checklist_messa_online.docx` del 13/11/2026.
 
 **Legenda priorità**
@@ -38,7 +38,6 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 |---|---|---|---|
 | 2.2 | Recuperare le **credenziali FTP** dal pannello Aruba (host, utente, password) | Titolare / Francesco | BLOCCANTE |
 | 2.4 | Creare la **casella email** sul dominio, se si usa quella come contatto (punto 1.5) | Pannello Aruba | CONSIGLIATO |
-| 2.5 | Aggiornare la **privacy per Aruba**: hosting Aruba S.p.A. al posto di GitHub, togliere la parte sul trasferimento negli Stati Uniti, aggiungere il fornitore email | LO FACCIO IO, con i dati del punto 1.2 | BLOCCANTE |
 | 2.6 | Completare i **dati strutturati per Google**: telefono, email, Instagram (`sameAs`) e la posizione sulla mappa (`geo`, da prendere dal segnaposto della scheda Google Maps). Il menu food è già aggiunto | LO FACCIO IO, con i dati dei punti 1.4 e 1.5 | CONSIGLIATO |
 | 2.7 | **Rigenerare il pacchetto** quando cambiano i contenuti (privacy, telefono, carta…): `deploy/crea-pacchetto-aruba.sh aquacivitanova.it`. Prima versione creata l'1/12 | LO FACCIO IO | BLOCCANTE |
 | 2.8 | **Caricare** lo zip via FTP nella cartella del sito ed estrarlo lì (i file sono nella radice dello zip; se il pannello Aruba non estrae gli zip, estrarlo sul Mac e caricare i file), poi eliminare la pagina provvisoria di Aruba. Lo fa il titolare/Francesco a mano | DOCUMENTAZIONE.md, 7.5 | BLOCCANTE |
@@ -55,8 +54,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 
 | # | Cosa fare | Priorità |
 |---|---|---|
-| 3.1 | **QR code della carta**: stampare i nuovi QR solo dopo aver scelto il dominio, puntando a `https://www.tuodominio.it/menu` (e `…/food` per il menu food). Se ci sono già QR stampati con l'indirizzo GitHub, tenere attivo GitHub Pages finché sono in circolazione | BLOCCANTE |
-| 3.2 | Decidere **quando spegnere GitHub Pages** (dopo che i vecchi QR non sono più in uso) | CONSIGLIATO |
+| 3.1 | **QR code della carta**: stamparli puntando a `https://www.aquacivitanova.it/menu` (e `…/food` per il menu food). Eventuali QR provvisori con l'indirizzo GitHub non funzionano più e vanno sostituiti | BLOCCANTE |
 | 3.3 | **Scheda Google del locale** (Google Business Profile, su business.google.com): nome, indirizzo, telefono e orari identici al sito, con il link al nuovo dominio | CONSIGLIATO |
 | 3.4 | Aggiornare il **link al sito** sui profili social | CONSIGLIATO |
 
@@ -67,7 +65,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 | # | Cosa | Note |
 |---|---|---|
 | 4.1 | Ricomprimere il video della copertina per computer (H.264, 8,9 MB) a circa 5 MB senza perdita visibile | Serve installare un programma di conversione video (ffmpeg) |
-| 4.2 | Togliere dal progetto il video precedente "calice" (circa 26 MB, oggi non usato) | È già escluso dal pacchetto Aruba; su GitHub Pages è ancora presente. Tenerlo solo se si pensa di tornare a quel video |
+| 4.2 | Togliere dal progetto il video precedente "calice" (circa 26 MB, oggi non usato) | È già escluso dal pacchetto Aruba. Tenerlo solo se si pensa di tornare a quel video |
 
 ---
 
@@ -84,6 +82,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 - Foto vere del locale (1/12): il bancone, la bottigliera, gli champagne (nuova didascalia "III. Gli champagne"), Dove siamo, la fascia della citazione, lo sfondo della carta e la sua anteprima social. Ridimensionate e compresse (in tutto 760 KB contro 1,4 MB delle foto d'archivio sostituite), senza dati nascosti; le 5 foto d'archivio non più usate tolte dal progetto. Non usata la foto dell'insegna al neon (è nel corridoio dei bagni)
 - Privacy (1/12): titolare **AQUA S.R.L.**, sede legale Corso Umberto I, 62012 Civitanova Marche (MC), email per la privacy aquasrl2026@libero.it, posta elettronica Italiaonline S.p.A. (Libero Mail); nel pacchetto per Aruba l'hosting è Aruba S.p.A. Nessun campo "da completare" rimasto. Ragione sociale anche nei dati per Google (`legalName`)
 - Menu food: "Salato" con lo stesso stile dei titoli della carta (riga `categoria.food.gruppi = titoli`)
+- GitHub Pages disattivato (2/12): il sito è solo su Aruba. Nel progetto ci sono già il dominio www.aquacivitanova.it (pagine, sitemap, robots, dati per Google) e la privacy con hosting Aruba; lo script crea lo zip senza bisogno di indicare il dominio. Si prova sul computer (`python3 deploy/server-locale.py`) e per ogni modifica si ricrea lo zip da caricare
 - Modifiche del 2/12: menu food senza tartare e senza la parte salata; "Spritz Aperol o Campari" (tolto Select); Coca-Cola e Coca-Cola Zero a 4 €; Amari a 5 €; nei vini prima la colonna Calice, poi Bottiglia (colonne un po' più larghe sul telefono, nomi lunghi come Gewürztraminer vanno a capo senza spostare i prezzi)
 - Sito caricato su Aruba (1/12): tutti i file estratti e controllati uno per uno sul server; `/menu`, `/food`, `/privacy`, foto, video e pagina 404 rispondono. Certificato SSL già attivo; Aruba porta da solo ogni visita su `https://www.`. La home mostrava ancora la pagina provvisoria di Aruba per la cache del server (HiSpeed Cache): va svuotata dal pannello dopo ogni caricamento. I reindirizzamenti dai vecchi indirizzi vanno direttamente su https (senza passare da http)
 - Dominio: **www.aquacivitanova.it**, acquistato su Aruba con l'Hosting Linux (1/12). Primo pacchetto `aqua-aruba.zip` creato con il dominio e provato su Apache

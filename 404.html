@@ -6,16 +6,9 @@
   <title>Pagina non trovata — Aqua</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0E1514">
-  <script>
-    // GitHub Pages serves this page for any missing URL, at any depth (e.g. /aqua-sito/a/b).
-    // Point every relative link to the site root: /aqua-sito/ on github.io, / on a custom domain.
-    (function () {
-      var root = location.pathname.indexOf('/aqua-sito/') === 0 ? '/aqua-sito/' : '/';
-      var base = document.createElement('base');
-      base.href = root;
-      document.head.appendChild(base);
-    })();
-  </script>
+  <!-- The server shows this page for any missing URL, at any depth (e.g. /a/b): every relative
+       link points to the site root, so styles, photos and links always work -->
+  <base href="/">
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>

@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pages to index. Replace the domain in every <loc> when the site moves to its own domain. -->
+<!-- Pages to index (www.aquacivitanova.it). Update <lastmod> when a page changes. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://francescomalaccari98.github.io/aqua-sito/</loc>
+    <loc>https://www.aquacivitanova.it/</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://francescomalaccari98.github.io/aqua-sito/menu</loc>
+    <loc>https://www.aquacivitanova.it/menu</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://francescomalaccari98.github.io/aqua-sito/food</loc>
+    <loc>https://www.aquacivitanova.it/food</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://francescomalaccari98.github.io/aqua-sito/privacy</loc>
+    <loc>https://www.aquacivitanova.it/privacy</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.2</priority>
   </url>

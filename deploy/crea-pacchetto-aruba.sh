@@ -3,16 +3,16 @@
 # with only the files of the public site (see DOCUMENTAZIONE.md, chapter 7).
 # The zip is not tracked by Git (.gitignore).
 #
-# Usage, from the project folder:
-#   deploy/crea-pacchetto-aruba.sh                     same addresses as the GitHub version
-#   deploy/crea-pacchetto-aruba.sh tuodominio.it       final domain written into the package
-#                                                      (canonical, social previews, sitemap, robots, .htaccess)
+# Usage, from the project folder (after every change, then upload the zip to Aruba):
+#   deploy/crea-pacchetto-aruba.sh                     package for www.aquacivitanova.it
+#   deploy/crea-pacchetto-aruba.sh altrodominio.it     only if the site ever moves to another domain
+#                                                      (written into canonical, social previews, sitemap, robots, .htaccess)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-GITHUB_URL="https://francescomalaccari98.github.io/aqua-sito/"
+SITE_DOMAIN="aquacivitanova.it"      # the domain written in the project files
 OUT="aqua-aruba.zip"
-DOMAIN="${1:-}"
+DOMAIN="${1:-$SITE_DOMAIN}"
 DOMAIN="${DOMAIN#http://}"; DOMAIN="${DOMAIN#https://}"; DOMAIN="${DOMAIN#www.}"; DOMAIN="${DOMAIN%%/*}"
 
 say() { printf '  %s\n' "$*"; }
@@ -46,26 +46,17 @@ else
   warn "Node.js non trovato: nel pacchetto restano carta e menu food dell'ultimo commit."
 fi
 
-# ---------- Final domain ----------
-if [ -n "$DOMAIN" ]; then
-  NEW_URL="https://www.${DOMAIN}/"
-  for f in index.html menu.html carta.html food.html privacy.html robots.txt sitemap.xml; do
-    sed -i '' "s#${GITHUB_URL}#${NEW_URL}#g" "$STAGE/$f"
+# ---------- Domain ----------
+# The project already uses www.aquacivitanova.it; another domain is written only in the package
+if [ "$DOMAIN" != "$SITE_DOMAIN" ]; then
+  for f in index.html menu.html carta.html food.html privacy.html robots.txt sitemap.xml .htaccess; do
+    sed -i '' "s#www\.${SITE_DOMAIN}#www.${DOMAIN}#g" "$STAGE/$f"
   done
-  sed -i '' "s#tuodominio\.it#${DOMAIN}#g" "$STAGE/.htaccess"
-  # privacy: on Aruba the host is Aruba S.p.A. (EU servers), not GitHub (USA)
-  perl -0pi -e 's#<strong>GitHub, Inc\.</strong> \(servizio GitHub Pages\)#<strong>Aruba S.p.A.</strong> (Italia, servizio Hosting Linux)#; s#<p>GitHub, Inc\. ha sede negli Stati Uniti\..*?</p>#<p>Il sito è ospitato da Aruba S.p.A. su server nell\x27Unione europea: i dati di navigazione non vengono trasferiti fuori dall\x27Unione europea.</p>#s' "$STAGE/privacy.html"
-  say "Privacy del pacchetto: hosting Aruba S.p.A., nessun trasferimento fuori dall'UE."
-  say "Indirizzo del sito nel pacchetto: ${NEW_URL}"
-else
-  warn "nessun dominio indicato: canonical, anteprime social e sitemap puntano ancora a GitHub."
-  say "Per il pacchetto definitivo: deploy/crea-pacchetto-aruba.sh tuodominio.it"
 fi
+say "Indirizzo del sito nel pacchetto: https://www.${DOMAIN}/"
 
 # ---------- Checks before publishing (warnings only) ----------
-if grep -q 'github.io' "$STAGE"/index.html "$STAGE"/menu.html "$STAGE"/carta.html "$STAGE"/food.html "$STAGE"/privacy.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml; then
-  [ -n "$DOMAIN" ] && warn "è rimasto un indirizzo github.io nelle pagine."
-fi
+grep -q 'github.io' "$STAGE"/*.html "$STAGE"/robots.txt "$STAGE"/sitemap.xml && warn "è rimasto un indirizzo github.io nelle pagine."
 grep -q '000 000 0000\|ciao@aqua.bar' "$STAGE/index.html" && warn "telefono/email della home sono ancora segnaposto (index.html, sezione Dove siamo)."
 grep -q 'href="tel:' "$STAGE/index.html" || warn "nella home non c'è ancora un telefono (index.html, sezione Dove siamo)."
 grep -q 'da completare' "$STAGE/privacy.html" && warn "privacy.html ha ancora campi \"da completare\"."

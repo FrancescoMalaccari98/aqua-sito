@@ -67,7 +67,7 @@
     if (!a || a.matches('[data-carta-toggle]')) return;
     setMenu(false);
     const url = new URL(a.href, location.href);
-    // /menu, /menu.html and /aqua-sito/index.html vs /aqua-sito/ are the same page
+    // /menu and /menu.html, /index.html and / are the same page
     const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/');
     const samePage = url.origin === location.origin && norm(url.pathname) === norm(location.pathname);
     if (!samePage || a.getAttribute('href').startsWith('#')) return; // other pages, and the home's own #links

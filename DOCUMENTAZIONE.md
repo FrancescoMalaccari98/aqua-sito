@@ -17,7 +17,7 @@ Aggiornata al 25/11/2026.
 3. [Struttura delle cartelle](#3-struttura-delle-cartelle)
 4. [Come funziona](#4-come-funziona)
 5. [Aggiornare i contenuti](#5-aggiornare-i-contenuti)
-6. [Sviluppo e pubblicazione attuale (GitHub)](#6-sviluppo-e-pubblicazione-attuale-github)
+6. [Sviluppo e prove sul computer](#6-sviluppo-e-prove-sul-computer)
 7. [Pubblicazione su Aruba Hosting Linux](#7-pubblicazione-su-aruba-hosting-linux)
 8. [Il file .htaccess](#8-il-file-htaccess)
 9. [Controlli dopo la pubblicazione](#9-controlli-dopo-la-pubblicazione)
@@ -51,8 +51,8 @@ Aggiornata al 25/11/2026.
 | `carta.html` | `/carta.html` (vecchio) | Solo un ponte verso `/menu`, per i vecchi link (conserva la sezione, es. `#vini`) |
 
 **Indirizzi senza `.html`** (richiesta del 30/11): le pagine si aprono come `www.dominio.it/menu`,
-`/food`, `/privacy`. I link interni sono già scritti così. Funziona su GitHub Pages (lo fa da solo),
-su Aruba (regole nel `.htaccess`, capitolo 8) e sul computer con il server di prova (6.3).
+`/food`, `/privacy`. I link interni sono già scritti così. Funziona su Aruba (regole nel `.htaccess`,
+capitolo 8) e sul computer con il server di prova (6.2).
 I vecchi indirizzi (`/carta.html`, `/menu.html`, `/food.html`, `/index.html`…) portano ai nuovi con un
 reindirizzamento permanente; la sezione dopo il `#` resta (`/carta.html#vini` → `/menu#vini`).
 
@@ -107,7 +107,7 @@ deploy/crea-pacchetto-aruba.sh   Crea il pacchetto aqua-aruba.zip da caricare su
 deploy/genera-html.js            Scrive carta e menu food nelle pagine dai file .properties (vedi 4.3)
 deploy/server-locale.py          Server per provare il sito sul computer, con gli indirizzi senza .html (6.3)
 .githooks/pre-commit             Esegue genera-html.js prima di ogni commit
-.github/workflows/               Controllo su GitHub: pagine aggiornate rispetto ai .properties
+.github/workflows/               Controllo a ogni push sul repository: pagine aggiornate rispetto ai .properties
 ```
 
 Nella cartella del progetto ci sono anche **file di lavoro che non fanno parte del sito** e non vanno
@@ -241,7 +241,7 @@ quella vecchia in memoria. Lo stesso vale per una foto o un video sostituiti man
 
 `404.html` contiene un piccolo script che fa puntare tutti i collegamenti alla radice del sito,
 così grafica e link funzionano anche quando la pagina compare a un indirizzo profondo
-(es. `/cartella/inesistente`). Funziona sia su GitHub (`/aqua-sito/`) sia su un dominio proprio (`/`).
+(es. `/cartella/inesistente`).
 Su Aruba va attivata con il file `.htaccess` (vedi [capitolo 8](#8-il-file-htaccess)).
 
 ### 4.7 Privacy
@@ -264,26 +264,29 @@ ricordare che l'intro è già stata vista. La pagina `privacy.html` lo spiega.
 | Telefono, email | `index.html`, sezione "Dove siamo" (`#contatti`) | **Oggi non ci sono**: il blocco "Scriveteci" è tolto; c'è un commento nel punto in cui rimetterlo (link `tel:` e `mailto:`). Il pacchetto per Aruba avvisa finché manca il telefono |
 | Instagram | `index.html`, sezione "Dove siamo", e `sameAs` nei dati strutturati | `@aqua_cvt` |
 | Testi della home | `index.html` | |
-| Privacy | `privacy.html` | Titolare AQUA S.R.L., sede ed email per la privacy compilati (1/12). L'hosting resta GitHub nella copia su GitHub; il pacchetto per Aruba lo scrive come Aruba S.p.A. |
+| Privacy | `privacy.html` | Titolare AQUA S.R.L., sede ed email per la privacy compilati (1/12); hosting Aruba S.p.A. |
 
-Dopo ogni modifica conviene provare il sito in locale (vedi [6.3](#63-provare-il-sito-sul-proprio-computer)).
+Dopo ogni modifica conviene provare il sito in locale (vedi [6.2](#62-provare-il-sito-sul-proprio-computer)).
 
 ---
 
-## 6. Sviluppo e pubblicazione attuale (GitHub)
+## 6. Sviluppo e prove sul computer
+
+Il sito è pubblicato **solo su Aruba** (`https://www.aquacivitanova.it`). GitHub Pages è stato
+disattivato il 2/12/2026: il repository su GitHub resta come archivio delle versioni.
+
+**Come si lavora, per ogni modifica:**
+1. si modifica il progetto e lo si **prova sul computer** (6.3);
+2. si salva su Git (commit su `devops`, poi merge in `main`): l'hook riscrive carta e menu food nelle pagine;
+3. si **ricrea lo zip** con `deploy/crea-pacchetto-aruba.sh` (capitolo 7) e lo si carica su Aruba;
+4. si **svuota la HiSpeed Cache** dal pannello Aruba (7.5).
 
 ### 6.1 Branch
 
 - **`devops`**: sviluppo, si lavora qui.
-- **`main`**: versione per il cliente; si aggiorna facendo merge di `devops` in `main`.
+- **`main`**: versione approvata, quella da cui si crea lo zip; si aggiorna facendo merge di `devops` in `main`.
 
-### 6.2 GitHub Pages
-
-Oggi il sito è pubblicato con GitHub Pages dal branch `main`:
-`https://francescomalaccari98.github.io/aqua-sito/` (carta: `…/menu`, menu food: `…/food`).
-Ogni push su `main` aggiorna il sito in circa un minuto. Il file `.nojekyll` serve solo a GitHub Pages.
-
-### 6.3 Provare il sito sul proprio computer
+### 6.2 Provare il sito sul proprio computer
 
 Il sito va aperto da un piccolo server locale (aprendo direttamente il file `index.html` il browser
 blocca il caricamento dei file `.properties`). Dal Terminale, nella cartella del progetto:
@@ -292,7 +295,7 @@ blocca il caricamento dei file `.properties`). Dal Terminale, nella cartella del
 python3 deploy/server-locale.py
 ```
 
-Come GitHub e Aruba, apre le pagine senza `.html` (`/menu`, `/food`, `/privacy`) e mostra la pagina 404
+Come Aruba, apre le pagine senza `.html` (`/menu`, `/food`, `/privacy`) e mostra la pagina 404
 per gli indirizzi inesistenti.
 
 poi aprire `http://localhost:8080/`. Per fermarlo: `Ctrl+C`.
@@ -304,14 +307,14 @@ poi aprire `http://localhost:8080/`. Per fermarlo: `Ctrl+C`.
 Il sito non richiede PHP né database: va bene **qualsiasi piano Hosting Linux** di Aruba.
 I file si caricano via **FTP** (consigliato FileZilla) o con il **File Manager** del pannello Aruba.
 
-Nel resto del capitolo `www.tuodominio.it` indica il dominio definitivo del locale.
+Il dominio è **`www.aquacivitanova.it`** (Aruba Hosting Linux, acquistato l'1/12/2026).
 
 ### 7.1 Cosa serve
 
 - Il **dominio** con l'**Hosting Linux** attivo su Aruba.
 - Le **credenziali FTP**: le trovi nell'Area Clienti / pannello di controllo Aruba
-  (host `ftp.tuodominio.it`, utente nel formato `1234567@aruba.it`, password).
-  Se il servizio è "Hosting Windows + Linux", per lo spazio Linux l'host è `ftplnx.tuodominio.it`.
+  (host `ftp.aquacivitanova.it`, utente nel formato `1234567@aruba.it`, password).
+  Se il servizio è "Hosting Windows + Linux", per lo spazio Linux l'host è `ftplnx.aquacivitanova.it`.
 - Un client FTP, per esempio **FileZilla** (gratuito, Mac e Windows).
 - **Node.js** sul computer che crea il pacchetto (per scrivere la carta nelle pagine, vedi 4.3);
   sul server Aruba non serve.
@@ -325,12 +328,8 @@ di creare il pacchetto:
 
 **1. Completare i contatti** in `index.html` (telefono, email, link Instagram reale).
 
-**2. Aggiornare `privacy.html`:**
-- completare titolare, indirizzo ed email (campi evidenziati come "da completare");
-- sezione 5 "Chi può trattarli": il fornitore di hosting diventa **Aruba S.p.A.** (non più GitHub, Inc.);
-- sezione 6 "Trasferimento fuori dall'Unione europea": con Aruba i server sono in Italia, quindi il
-  testo su GitHub e Stati Uniti va tolto o sostituito (da verificare con le condizioni del contratto Aruba);
-- indicare il fornitore della posta elettronica.
+**2. `privacy.html`** è completa (titolare AQUA S.R.L., sede, email, hosting Aruba S.p.A., posta
+Italiaonline): va aggiornata solo se cambiano questi dati.
 
 Il file `.htaccess` è già pronto nel progetto (vedi [capitolo 8](#8-il-file-htaccess)).
 
@@ -341,35 +340,20 @@ Il pacchetto si crea con uno script che copia **solo** i file del sito pubblico 
 si ricrea ogni volta che serve. Dal Terminale, nella cartella del progetto:
 
 ```bash
-deploy/crea-pacchetto-aruba.sh tuodominio.it
+deploy/crea-pacchetto-aruba.sh
 ```
 
-(con il dominio reale, senza `https://` e senza `www`). Lo script:
+Lo script:
 
 1. copia nel pacchetto i file elencati al punto 7.4, senza i file di sistema del Mac;
 2. esclude i file "calice" (video precedente della copertina, circa 26 MB) se `data/foto.properties`
    non li usa;
 3. **scrive carta e menu food nelle pagine** dai file `.properties` del pacchetto
    (`deploy/genera-html.js`, vedi [4.3](#43-la-carta-scritta-nelle-pagine));
-4. **scrive il dominio definitivo** al posto dell'indirizzo GitHub, solo nella copia del pacchetto
-   (il progetto resta com'è, perché la versione su GitHub continua a funzionare):
-
-   | File | Cosa cambia |
-   |---|---|
-   | `index.html` | anteprima social (`og:image`, `og:url`), `canonical`, dati strutturati (`url`, `image`, `logo`, `hasMenu`) |
-   | `menu.html`, `food.html` | `og:image`, `og:url`, `canonical`, indirizzo nei dati strutturati della carta |
-   | `carta.html` (ponte verso `/menu`) | `canonical` |
-   | `privacy.html` (testo) | hosting **Aruba S.p.A.** al posto di GitHub e nessun trasferimento fuori dall'UE (la copia su GitHub resta con GitHub) |
-   | `privacy.html` | `canonical` |
-   | `robots.txt` | riga `Sitemap:` |
-   | `sitemap.xml` | tutte le righe `<loc>` |
-   | `.htaccess` | il dominio nel blocco HTTPS (che resta disattivato, vedi capitolo 8) |
-
-5. **avvisa** se trova ancora contatti segnaposto, campi "da completare" nella privacy o GitHub
-   indicato come hosting.
-
-Senza il dominio (`deploy/crea-pacchetto-aruba.sh`) il pacchetto mantiene gli indirizzi GitHub:
-va bene per una prova, non per la pubblicazione definitiva.
+4. usa il dominio già scritto nel progetto (`www.aquacivitanova.it`) in pagine, anteprime social,
+   dati per Google, `sitemap.xml` e `robots.txt`. Solo se un giorno il sito passasse a un altro dominio:
+   `deploy/crea-pacchetto-aruba.sh altrodominio.it` lo scrive nel pacchetto;
+5. **avvisa** se manca il telefono in home o se nella privacy è rimasto qualcosa da completare.
 
 Nello zip i file sono **direttamente nella radice** (senza una cartella che li contiene): estratto nella
 cartella principale del sito, ogni file finisce al suo posto. Il file `.htaccess` inizia con un punto
@@ -402,7 +386,6 @@ Tutto il resto della cartella del progetto **non va caricato** e non è nel pacc
 | File / cartella | Perché |
 |---|---|
 | `.git/`, `.gitattributes`, `.gitignore` | File di Git (storia del progetto): non servono al sito e non devono essere pubblici |
-| `.nojekyll` | Serve solo a GitHub Pages |
 | `.claude/` | Configurazione degli strumenti di sviluppo |
 | `.DS_Store` (in qualsiasi cartella) | File di sistema del Mac |
 | `README.md`, `DOCUMENTAZIONE.md`, `CHECKLIST-MESSA-ONLINE.md` | Documentazione interna |
@@ -416,7 +399,7 @@ Tutto il resto della cartella del progetto **non va caricato** e non è nel pacc
 
 1. **Configurare la connessione** (File › Gestore siti › Nuovo sito):
    - Protocollo: **FTP**
-   - Host: `ftp.tuodominio.it` (o `ftplnx.tuodominio.it`, vedi 7.1)
+   - Host: `ftp.aquacivitanova.it` (o `ftplnx.aquacivitanova.it`, vedi 7.1)
    - Crittografia: **"Richiedi FTP esplicito su TLS"** (FTPS, più sicuro); se non si connette, "Usa FTP semplice"
    - Tipo di accesso: Normale · Utente e Password dal pannello Aruba
 2. **Mostrare i file nascosti**, altrimenti `.htaccess` non si vede: menu *Server › Forza visualizzazione file nascosti*.
@@ -451,21 +434,15 @@ e usare **Svuota cache**; poi ricaricare la pagina nel browser.
 
 ### 7.6 HTTPS e indirizzo con/senza www
 
-- Attivare il certificato SSL dal pannello e attendere che sia operativo (`https://www.tuodominio.it`
-  si apre senza avvisi).
-- **Solo dopo** attivare il reindirizzamento a `https://` nel `.htaccess` (blocco già pronto nel
-  capitolo 8): se lo si attiva prima, il sito diventa irraggiungibile.
-- Scegliere un indirizzo principale (consigliato **con www**, quello scritto dallo script del punto 7.3)
-  e usarlo ovunque, anche nel QR code.
+- Il certificato SSL è attivo e **Aruba porta da solo** ogni visita su `https://www.aquacivitanova.it`
+  (anche da `http://` e senza `www`): nel `.htaccess` il blocco "HTTPS e www" resta disattivato.
+- L'indirizzo principale è quello **con www**: usarlo ovunque, anche nel QR code.
 
 ### 7.7 QR code della carta
 
-Per i nuovi QR usare **`https://www.tuodominio.it/menu`** (e `https://www.tuodominio.it/food` per il
-menu food). Se ci sono QR già stampati con l'indirizzo GitHub (`…github.io/aqua-sito/carta.html`),
-**lasciare attivo GitHub Pages** finché sono in circolazione: continuano a funzionare e portano a `/menu`.
-
-Le pagine indicano a Google l'indirizzo principale (`canonical`), quindi le due copie non si fanno
-concorrenza nei risultati di ricerca.
+Per i QR usare **`https://www.aquacivitanova.it/menu`** (e `https://www.aquacivitanova.it/food` per il
+menu food). Gli indirizzi provvisori di GitHub non funzionano più (GitHub Pages disattivato il 2/12):
+eventuali QR stampati con quell'indirizzo vanno sostituiti.
 
 ---
 
@@ -490,7 +467,7 @@ Le istruzioni che seguono valgono solo per un altro hosting che non lo faccia da
 
 **Attivare il reindirizzamento HTTPS** (solo dopo che il certificato SSL funziona, vedi 7.6):
 aprire `.htaccess` con un editor di testo, togliere il `#` all'inizio delle 6 righe del blocco
-"HTTPS e www", sostituire `tuodominio.it` con il dominio reale e ricaricare il file.
+"HTTPS e www" e ricaricare il file.
 Il pacchetto creato con il dominio (punto 7.3) ha già il dominio scritto: resta solo da togliere i `#`.
 
 Se dopo l'attivazione il browser mostra "troppi reindirizzamenti", su quel server la connessione
@@ -507,7 +484,7 @@ l'assistenza Aruba quale istruzione non è ammessa.
 
 Da computer e da telefono (in una finestra anonima, per non vedere versioni in memoria):
 
-- [ ] `https://www.tuodominio.it/` si apre con il lucchetto, senza avvisi
+- [ ] `https://www.aquacivitanova.it/` si apre con il lucchetto, senza avvisi
 - [ ] La home mostra l'intro, poi il **video** della copertina (anche su iPhone)
 - [ ] Il **menu mobile** si apre e tutte le voci portano alla sezione giusta
 - [ ] **Orari**, conto alla rovescia / stato aperto-chiuso e **contatti** corretti
@@ -517,25 +494,25 @@ Da computer e da telefono (in una finestra anonima, per non vedere versioni in m
 - [ ] Le lettere accentate (Curaçao, è, à…) si vedono correttamente
 - [ ] `…/privacy`: nessun campo "da completare" rimasto, hosting indicato come Aruba
 - [ ] `…/pagina-che-non-esiste`: compare la **pagina 404** con grafica e link funzionanti
-- [ ] `http://tuodominio.it` porta a `https://www.tuodominio.it` (dopo l'attivazione del punto 7.6)
+- [ ] `http://aquacivitanova.it` porta a `https://www.aquacivitanova.it`
 - [ ] `…/robots.txt` e `…/sitemap.xml` si aprono e contengono il nuovo dominio
 - [ ] Il **QR code** della carta apre la pagina giusta
 - [ ] Condividendo il link su WhatsApp compare l'anteprima con foto e titolo
 
 **Google:** registrare il dominio in **Google Search Console** e inviare la sitemap
-`https://www.tuodominio.it/sitemap.xml`. Utile anche aggiornare la scheda **Google Business Profile**
+`https://www.aquacivitanova.it/sitemap.xml`. Utile anche aggiornare la scheda **Google Business Profile**
 del locale con il nuovo indirizzo del sito.
 
 ---
 
 ## 10. Aggiornamenti successivi
 
-1. Modificare i file sul branch `devops`, provarli in locale, poi merge in `main`.
-2. Ricreare il pacchetto con `deploy/crea-pacchetto-aruba.sh tuodominio.it`.
-3. Caricare su Aruba, **dallo zip del pacchetto (estratto)**, solo i file cambiati,
-   sovrascrivendo quelli sul server (FileZilla chiede conferma: scegliere "Sovrascrivi").
-   Le pagine HTML vanno prese sempre dal pacchetto e non dal progetto, perché solo nel pacchetto
-   hanno il dominio definitivo.
+1. Modificare i file sul branch `devops`, provarli sul computer (6.2), poi merge in `main`.
+2. Ricreare il pacchetto con `deploy/crea-pacchetto-aruba.sh`.
+3. Caricare lo zip su Aruba ed estrarlo nella cartella del sito sovrascrivendo i file (7.5), oppure
+   caricare dallo zip estratto solo i file cambiati (FileZilla chiede conferma: scegliere "Sovrascrivi").
+   Le pagine HTML vanno prese sempre dal pacchetto, perché solo lì hanno la carta aggiornata.
+4. Svuotare la **HiSpeed Cache** dal pannello Aruba.
 
 | Modifica | Cosa caricare |
 |---|---|
@@ -561,5 +538,5 @@ quindi le modifiche ai contenuti si vedono subito.
 | La pagina 404 è senza grafica | `.htaccess` mancante o senza la riga `ErrorDocument` | Caricare il `.htaccess` del capitolo 8 |
 | "Troppi reindirizzamenti" | Variante del reindirizzamento HTTPS | Vedi le note al capitolo 8 |
 | Errore 500 su tutto il sito | Un'istruzione del `.htaccess` non è accettata | Rinominare il `.htaccess` e verificare con l'assistenza Aruba |
-| Su GitHub il controllo "Controllo carta nelle pagine" è rosso | Un file `.properties` è stato cambiato senza rigenerare le pagine (es. modificato dal sito di GitHub, o su un computer senza l'hook attivo) | `node deploy/genera-html.js`, poi commit e push. Nel frattempo il sito mostra comunque i dati giusti |
+| Sul repository GitHub il controllo "Controllo carta nelle pagine" è rosso | Un file `.properties` è stato cambiato senza rigenerare le pagine (es. su un computer senza l'hook attivo) | `node deploy/genera-html.js`, poi commit e push. Lo zip per Aruba rigenera comunque le pagine |
 | Il video non parte su iPhone | File `.hevc.mp4` o `.mp4` mancante o caricato male | Ricaricare la cartella `assets/video/` |
