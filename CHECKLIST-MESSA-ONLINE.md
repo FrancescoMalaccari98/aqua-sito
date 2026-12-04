@@ -5,7 +5,7 @@ dati da ricevere, decisioni da prendere, passaggi tecnici e altri aspetti.
 **Si aggiorna man mano**: quando arriva un'informazione la voce passa in fondo, tra le cose fatte;
 quando emerge qualcosa di nuovo si aggiunge qui.
 
-Ultimo aggiornamento: **2/12/2026** · Apertura: **giovedì 3/12/2026, dalle 18:00 alle 02:00**
+Ultimo aggiornamento: **4/12/2026** · Apertura: **giovedì 3/12/2026, dalle 18:00 alle 02:00**
 Riprende e aggiorna il documento `Aqua_checklist_messa_online.docx` del 13/11/2026.
 
 **Legenda priorità**
@@ -82,6 +82,7 @@ Come si pubblica, passo per passo: [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md), capit
 - Foto vere del locale (1/12): il bancone, la bottigliera, gli champagne (nuova didascalia "III. Gli champagne"), Dove siamo, la fascia della citazione, lo sfondo della carta e la sua anteprima social. Ridimensionate e compresse (in tutto 760 KB contro 1,4 MB delle foto d'archivio sostituite), senza dati nascosti; le 5 foto d'archivio non più usate tolte dal progetto. Non usata la foto dell'insegna al neon (è nel corridoio dei bagni)
 - Privacy (1/12): titolare **AQUA S.R.L.**, sede legale Corso Umberto I, 62012 Civitanova Marche (MC), email per la privacy aquasrl2026@libero.it, posta elettronica Italiaonline S.p.A. (Libero Mail); nel pacchetto per Aruba l'hosting è Aruba S.p.A. Nessun campo "da completare" rimasto. Ragione sociale anche nei dati per Google (`legalName`)
 - Menu food: "Salato" con lo stesso stile dei titoli della carta (riga `categoria.food.gruppi = titoli`)
+- 4/12: menu food senza i formaggi vari (8 piatti); molto meno spazio tra "01 Filosofia" e "02 Il rito" (dopo la rimozione dei numeri 24/5/0): su computer "02 Il rito" sale accanto alla foto di Filosofia, nello spazio vuoto sotto il testo (circa 265 px più in alto di prima), su telefono e tablet resta a 12 px dalla didascalia; foto di Filosofia allineata al titolo
 - GitHub Pages disattivato (2/12): il sito è solo su Aruba. Nel progetto ci sono già il dominio www.aquacivitanova.it (pagine, sitemap, robots, dati per Google) e la privacy con hosting Aruba; lo script crea lo zip senza bisogno di indicare il dominio. Si prova sul computer (`python3 deploy/server-locale.py`) e per ogni modifica si ricrea lo zip da caricare
 - Modifiche del 2/12: menu food senza tartare e senza la parte salata; "Spritz Aperol o Campari" (tolto Select); Coca-Cola e Coca-Cola Zero a 4 €; Amari a 5 €; nei vini prima la colonna Calice, poi Bottiglia (colonne un po' più larghe sul telefono, nomi lunghi come Gewürztraminer vanno a capo senza spostare i prezzi)
 - Sito caricato su Aruba (1/12): tutti i file estratti e controllati uno per uno sul server; `/menu`, `/food`, `/privacy`, foto, video e pagina 404 rispondono. Certificato SSL già attivo; Aruba porta da solo ogni visita su `https://www.`. La home mostrava ancora la pagina provvisoria di Aruba per la cache del server (HiSpeed Cache): va svuotata dal pannello dopo ogni caricamento. I reindirizzamenti dai vecchi indirizzi vanno direttamente su https (senza passare da http)

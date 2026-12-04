@@ -411,7 +411,19 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 /* ---------- Philosophy ---------- */
-.philosophy.section { padding-top: clamp(12px, 2vw, 28px); }
+/* little space above and below: the section is short since the 24 / 5 / 0 numbers were removed,
+   so "02 Il rito" comes right after it */
+.philosophy.section { padding-top: clamp(12px, 2vw, 28px); padding-bottom: 0; }
+/* and "02 Il rito" starts closer than the other sections do */
+.philosophy + .ritual.section { padding-top: clamp(12px, 1.2vw, 18px); }
+/* Computers: "02 Il rito" rises next to the Filosofia photo, into the empty space under the text
+   (its label and title are on the left, the photo on the right: they never meet). The lift stays
+   below the room left above the Rito text at every width from 1025px. Filosofia stays on top,
+   so its photo keeps reacting to the pointer. */
+@media (min-width: 1025px) {
+  .philosophy.section { z-index: 1; }
+  .philosophy + .ritual.section { margin-top: calc(-1 * clamp(37px, 4vw, 52px)); }
+}
 .philosophy__grid {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start;
 }
@@ -419,7 +431,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .philosophy__text { grid-column: 1 / span 7; }
 .philosophy__text .display { max-width: 14ch; }
 .philosophy__text .lead { margin-top: clamp(16px, 1.8vw, 24px); }
-.philosophy__figure { grid-column: 9 / -1; margin-top: clamp(24px, 4vw, 56px); }
+.philosophy__figure { grid-column: 9 / -1; margin-top: 8px; } /* level with the heading */
 
 .frame { position: relative; overflow: hidden; background: var(--ink-3); }
 .frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s var(--ease-out), filter 1s var(--ease); filter: saturate(.9); }
