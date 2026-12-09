@@ -25,10 +25,13 @@
       const cat = (campo) => get(`categoria.${id}.${campo}`);
       const voci = [...nums].sort((a, b) => a - b).map((n) => {
         const f = (campo) => get(`${id}.${n}.${campo}`);
+        // "prezzo = -": no glass price, not even the category one (e.g. a wine sold only by the bottle)
+        const soloBottiglia = f('prezzo') === '-';
         return {
           nome: f('nome'),
           ingredienti: f('ingredienti'),
-          prezzo: f('prezzo') || cat('prezzo'),
+          prezzo: soloBottiglia ? '' : f('prezzo') || cat('prezzo'),
+          soloBottiglia,
           bottiglia: f('prezzo.bottiglia') || cat('prezzo.bottiglia'),
           bicchiere: (f('bicchiere') || cat('bicchiere')).toLowerCase(),
           gruppo: f('gruppo'),
@@ -75,8 +78,9 @@
       : `<span class="${cls}">${cur} ${esc(value)}${sr}</span>`;
   };
   const price = (model, v) => amount(model, v.prezzo);
-  // both prices (e.g. the wines): two columns at the end of the line, glass then bottle
-  const twoPrices = (v) => Boolean(v.prezzo && v.bottiglia);
+  // both prices (e.g. the wines): two columns at the end of the line, glass then bottle;
+  // a bottle-only item keeps the columns, with the glass one empty
+  const twoPrices = (v) => Boolean(v.bottiglia && (v.prezzo || v.soloBottiglia));
 
   const drink = (model, v) => {
     const prices = twoPrices(v)
@@ -85,7 +89,7 @@
     return `
     <li class="drink"${v.bicchiere ? ` data-glass="${esc(v.bicchiere)}"` : ''}>
       ${glass(model, v.bicchiere, 'drink__glass')}
-      <span class="drink__name">${esc(v.nome)}</span>${v.prezzo ? `<span class="drink__leader" aria-hidden="true"></span>${prices}` : ''}
+      <span class="drink__name">${esc(v.nome)}</span>${v.prezzo || twoPrices(v) ? `<span class="drink__leader" aria-hidden="true"></span>${prices}` : ''}
       ${v.ingredienti ? `<span class="drink__notes">${esc(v.ingredienti)}</span>` : ''}
       ${v.bottiglia && !twoPrices(v) ? `<span class="drink__bottle">Bottiglia ${esc(model.valuta)} ${esc(v.bottiglia)}</span>` : ''}
     </li>`;
