@@ -139,7 +139,7 @@ Le categorie compaiono come schede in alto nell'ordine della riga `categorie`; c
 
 Un valore uguale per tutta una categoria si scrive una volta sola: `categoria.ID.prezzo`,
 `categoria.ID.prezzo.bottiglia` o `categoria.ID.bicchiere` valgono per ogni voce che non ha il proprio
-(oggi: signature tutte a 12 €, gin tonic tutti nel tumbler alto, vini a 6 € al calice salvo i Franciacorta a 8 €).
+(oggi: signature tutte a 12 €, gin tonic tutti nel tumbler alto, vini a 6 € al calice salvo i Franciacorta a 8 € e lo Chablis a 10 €).
 Se una voce ha sia `prezzo` (calice) sia `prezzo.bottiglia`, la categoria mostra **due colonne di
 prezzi**, calice e bottiglia, con le loro icone in cima (oggi i Vini). Un vino solo in bottiglia ha
 `prezzo = -`: la colonna del calice resta vuota (oggi il Crémant).
